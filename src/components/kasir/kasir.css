@@ -1,0 +1,18 @@
+/* Gaya khusus Area Kasir (mode cetak struk digital) */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .kasir-struk-printable,
+  .kasir-struk-printable * {
+    visibility: visible;
+  }
+  .kasir-struk-printable {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+}

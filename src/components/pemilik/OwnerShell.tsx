@@ -1,0 +1,143 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useBakery } from "@/context/BakeryContext";
+
+const OWNER_NAV = [
+  { href: "/pemilik", label: "Ringkasan", shortLabel: "Ringkasan", icon: "◫" },
+  {
+    href: "/pemilik/stok",
+    label: "Stok & Produksi",
+    shortLabel: "Stok",
+    icon: "☰",
+  },
+  {
+    href: "/pemilik/kanal",
+    label: "Kanal Online",
+    shortLabel: "Kanal",
+    icon: "↗",
+  },
+];
+
+export function OwnerShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { auth, logout } = useBakery();
+
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login");
+    router.refresh();
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col md:flex-row bg-[var(--bg)]">
+      {/* Header ringkas di HP */}
+      <header className="md:hidden sticky top-0 z-20 bg-[var(--card)] border-b border-[var(--line)] px-4 py-2.5 flex items-center justify-between gap-2">
+        <div>
+          <strong className="font-display text-xl font-bold block leading-none">
+            Outlet Bakery
+          </strong>
+          <small className="text-[var(--mut)] text-[11px] flex items-center gap-1.5 mt-0.5">
+            <span>{auth?.displayName ?? "Pemilik Outlet"}</span>
+            <span>·</span>
+            <span className="text-[var(--ok)] font-medium">● Data real-time</span>
+          </small>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="ob-chip !min-h-[44px] !px-4 text-xs"
+        >
+          Keluar
+        </button>
+      </header>
+
+      {/* Sidebar kiri untuk Laptop & Tablet */}
+      <aside className="hidden md:flex md:w-[232px] shrink-0 bg-[var(--card)] border-r border-[var(--line)] p-4 flex-col justify-between gap-4 md:sticky md:top-0 md:h-screen">
+        <div className="space-y-4">
+          <div className="pb-3.5 border-b border-[var(--line)]">
+            <Link
+              href="/pemilik"
+              className="font-display text-[25px] font-bold text-[var(--ink)] no-underline block leading-tight"
+            >
+              Outlet Bakery
+            </Link>
+            <span className="block text-[13px] font-medium text-[var(--ink)] mt-1.5 truncate">
+              {auth?.displayName ?? "Pemilik Outlet"}
+            </span>
+            {auth?.email && (
+              <small className="block text-[11px] text-[var(--mut)] truncate">
+                {auth.email}
+              </small>
+            )}
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ok)] mt-2">
+              <span aria-hidden="true">●</span> Data real-time
+            </span>
+          </div>
+
+          <nav aria-label="Menu pemilik outlet" className="grid gap-1.5">
+            {OWNER_NAV.map((item) => {
+              const isActive = pathname === item.href;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-[13px] font-medium no-underline flex items-center gap-2.5 ${
+                    isActive
+                      ? "bg-[var(--ink)] text-[var(--bg)]"
+                      : "text-[var(--ink)] hover:bg-[var(--line)]/60"
+                  }`}
+                >
+                  <span aria-hidden="true" className="text-sm opacity-80">
+                    {item.icon}
+                  </span>
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="ob-chip !min-h-[44px] w-full justify-center text-[13px]"
+        >
+          Keluar
+        </button>
+      </aside>
+
+      {/* Area Konten */}
+      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 md:pb-10">
+        <div className="max-w-[1160px] mx-auto">{children}</div>
+      </main>
+
+      {/* Tab Bar bawah untuk HP */}
+      <nav
+        aria-label="Navigasi bawah pemilik"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)] border-t border-[var(--line)] px-2 py-1.5 grid grid-cols-3 gap-1 pb-[calc(6px+env(safe-area-inset-bottom,0px))]"
+      >
+        {OWNER_NAV.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`min-h-[44px] rounded-xl text-xs font-medium no-underline flex items-center justify-center gap-1.5 ${
+                isActive
+                  ? "bg-[var(--ink)] text-[var(--bg)]"
+                  : "text-[var(--ink)]"
+              }`}
+            >
+              <span aria-hidden="true">{item.icon}</span>
+              <span>{item.shortLabel}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

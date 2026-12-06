@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Outlet Bakery</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1ede6;--card:#fff;--ink:#1d2a1f;--mut:#6b6a62;--acc:#9a5a28;--soft:#f6e6c8;--line:#e3dcd0;--ok:#2f7d46;--okbg:#e4f0e1;--warn:#f4dcc6;--bar:#e8c9a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a16;--card:#232720;--ink:#f1ece2;--mut:#a9a699;--acc:#d9a066;--soft:#3a3223;--line:#394035;--okbg:#22382a;--warn:#47331f;--bar:#6b5238}}
+:root[data-theme="dark"]{--bg:#171a16;--card:#232720;--ink:#f1ece2;--mut:#a9a699;--acc:#d9a066;--soft:#3a3223;--line:#394035;--okbg:#22382a;--warn:#47331f;--bar:#6b5238}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Poppins,system-ui,sans-serif}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;margin:0}
+header{display:flex;align-items:center;gap:16px;padding:14px 20px;flex-wrap:wrap}
+header h1{font-size:28px;margin-right:auto}
+nav{display:flex;gap:6px;background:var(--line);padding:4px;border-radius:99px;overflow-x:auto;max-width:100%}
+nav button{border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:99px;font:500 13px Poppins;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--ink);color:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:0 20px 40px}
+.card{background:var(--card);border-radius:20px;padding:18px;border:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+input,textarea,select{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:11px 14px;font:inherit}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 16px;border-radius:99px;font:500 13px Poppins;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px}
+.prod .im{height:84px;border-radius:12px;display:grid;place-items:center;font-size:40px}
+.prod p{margin:8px 0 4px;font-weight:500;min-height:42px}
+.price{color:var(--acc);font-weight:600}
+.add{width:34px;height:34px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:20px;cursor:pointer}
+.btn{width:100%;border:0;border-radius:99px;padding:14px;font:600 14px Poppins;background:var(--ink);color:var(--bg);cursor:pointer;margin-top:10px}
+.btn.alt{background:none;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.line{display:flex;justify-content:space-between;gap:8px;padding:5px 0}
+.total{font:700 28px "Cormorant Garamond",serif}
+hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{border-radius:18px;padding:16px;background:var(--soft)}
+.stat.dk{background:var(--ink);color:var(--bg)}
+.stat b{display:block;font:700 30px "Cormorant Garamond",serif}
+.tag{font-size:12px;font-weight:600;padding:3px 12px;border-radius:99px;background:var(--warn)}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;margin-top:10px}
+.bars div{flex:1;text-align:center;font-size:11px;color:var(--mut);display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.bars i{display:block;background:var(--bar);border-radius:8px 8px 4px 4px;margin-bottom:4px}
+.bars .hi i{background:var(--acc)}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:#c07a3f}
+.prog.low i{background:#8a3f23}
+table{width:100%;border-collapse:collapse;text-align:center}
+th,td{padding:8px 4px}th:first-child,td:first-child{text-align:left}
+td.mk{background:var(--soft);font-weight:700}
+.steps{display:flex;align-items:center;margin:4px 0 14px}
+.steps b{width:28px;height:28px;border-radius:50%;background:var(--bar);display:grid;place-items:center;font-size:13px}
+.steps b.on{background:var(--acc);color:#fff}
+.steps i{flex:1;height:2px;background:var(--line)}
+.f{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--acc);background:var(--card);color:var(--ink);cursor:pointer}
+.qty button.p{background:var(--acc);color:#fff}
+.opt{display:flex;gap:12px;align-items:center;padding:12px;border:1.5px solid var(--line);border-radius:16px;cursor:pointer;background:var(--card)}
+.opt.on{border-color:var(--acc);background:var(--soft)}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:9}
+.modal.show{display:grid}
+.modal .card{width:100%;max-width:400px;max-height:94vh;overflow:auto}
+.pay{background:var(--ink);color:var(--bg);border-radius:18px;padding:16px;margin-bottom:12px}
+.pay .total{font-size:36px}
+.qr{width:200px;height:200px;margin:12px auto;display:block;background:#fff;padding:8px;border-radius:8px}
+.mut{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:99px;display:none;z-index:10}
+.hide{display:none}
+.hero{background:#1f5a45;color:#fbeedd;border-radius:24px;padding:32px 28px;margin-bottom:16px}.hero h2{font-size:44px;line-height:1.05}.hero p{max-width:560px;margin:10px 0 0}.hero small{display:inline-block;margin-top:14px;background:#fbe6d0;color:#1f3a2c;padding:6px 14px;border-radius:99px}
+.sec{margin-top:28px}.sec>h2{font-size:30px}.sec>p.mut{margin:2px 0 12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card ul{margin:8px 0 0;padding-left:18px}.card li{margin:4px 0}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:600;margin-bottom:8px}
+.struk{font-family:ui-monospace,Menlo,monospace;font-size:12px;text-align:left}
+.callout{background:var(--soft);border-radius:18px;padding:18px}
+#roles button.on{background:var(--acc);color:#fff}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.wa{max-width:340px;margin:12px auto 0;border-radius:22px;overflow:hidden;border:6px solid #111;background:#0b141a;font-family:Roboto,Helvetica,Arial,sans-serif;box-shadow:0 6px 24px #0004;text-align:left}
+.wa-h{background:#075e54;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.wa-av{width:36px;height:36px;border-radius:50%;background:#fbe6d0;display:grid;place-items:center;font-size:18px}
+.wa-h b{display:block;font-size:15px;line-height:1.2}.wa-h small{font-size:11px;opacity:.85}
+.wa-b{background-color:#efeae2;background-image:radial-gradient(#d9d2c5 1px,transparent 1px);background-size:14px 14px;padding:12px 10px;min-height:200px;display:flex;flex-direction:column;gap:6px}
+.wa-d{align-self:center;background:#e1f2fb;color:#54656f;font-size:11px;padding:3px 10px;border-radius:8px}
+.wa-m{background:#fff;color:#111b21;border-radius:0 8px 8px 8px;padding:7px 9px 4px;max-width:90%;font-size:13.5px;line-height:1.35;white-space:pre-line;box-shadow:0 1px 1px #0002}
+.wa-t{display:block;text-align:right;font-size:10.5px;color:#667781;margin-top:2px}
+.wa-f{background:#f0f2f5;padding:8px 10px;display:flex;gap:8px;align-items:center}
+.wa-f span{flex:1;background:#fff;color:#8696a0;border-radius:99px;padding:8px 14px;font-size:13px}
+.wa-f i{width:34px;height:34px;border-radius:50%;background:#00a884;display:grid;place-items:center;color:#fff;font-style:normal}
+</style>
+</head>
+<body>
+<header>
+  <h1>Outlet Bakery</h1>
+  <nav id="roles"></nav>
+  <nav id="nav">
+    <button data-v="beranda" class="on">Beranda</button>
+    <button data-v="kasir">Kasir</button>
+    <button data-v="online">Pesan online</button>
+    <button data-v="pesanan">Pesanan hari ini</button>
+    <button data-v="stok">Stok &amp; laporan</button>
+  </nav>
+</header>
+<main id="app"></main>
+
+<div class="modal" id="modal"><div class="card" id="mbody"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const fmt=n=>"Rp "+n.toLocaleString("id-ID");
+const PROD=[
+ {id:1,n:"Smoked Beef",p:12000,c:"Roti",e:"🥖",bg:"#f0dcbc"},
+ {id:2,n:"Croissant",p:18000,c:"Pastry",e:"🥐",bg:"#e9c9a0"},
+ {id:3,n:"Donut Chocoberry",p:22000,c:"Pastry",e:"🍩",bg:"#dcc4b6"},
+ {id:4,n:"Baguette",p:22000,c:"Roti",e:"🥖",bg:"#d3dbcd"},
+ {id:5,n:"Roti Cokelat",p:8000,c:"Roti",e:"🍫",bg:"#e6cdb5"},
+ {id:6,n:"Roti Keju",p:8000,c:"Roti",e:"🧀",bg:"#f3e3b8"},
+ {id:7,n:"Es Teh Manis",p:6000,c:"Minuman",e:"🧋",bg:"#d9e4d4"}
+];
+const BAHAN=[["Tepung terigu",18,40,"kg"],["Gula",14,25,"kg"],["Mentega",8,20,"kg"],["Cokelat batang",3,15,"kg"]];
+const JAM=[["07",9],["08",18],["09",21],["10",30],["11",15],["12",11],["13",17]];
+const MINGGU=[["Kam",18],["Jum",22],["Sab",20],["Min",26],["Sen",28],["Sel",36],["Rab",30]];
+const PREORDER=[["Smoked Beef",14,0],["Roti Cokelat",6,3],["Roti Keju",5,4]];
+
+let S={view:"beranda",role:"proyek",hist:[],byM:{},pub:{},last:null,cat:"Semua",q:"",cart:{},orders:[
+  {nama:"Pelanggan A",item:"2 x Smoked Beef",total:24000,bayar:"Lunas QRIS",jam:"Ambil 16.00-17.00",done:false},
+  {nama:"Pelanggan B",item:"1 x Smoked Beef, 1 x Roti Keju",total:20000,bayar:"Bayar di toko",jam:"Ambil 16.00-17.00",done:false},
+  {nama:"Pelanggan C",item:"3 x Roti Cokelat",total:24000,bayar:"Lunas QRIS",jam:"Antar 17.00-18.00",done:false}],
+  sold:64,nota:41,rev:0,
+  on:{step:1,nama:"",wa:"",qty:{},cara:"Ambil di toko",alamat:"",patokan:"",jam:"16.00-17.00",metode:"QRIS"}};
+try{const r=localStorage.getItem("ob");if(r){const d=JSON.parse(r);S.orders=d.orders||S.orders;S.sold=d.sold||S.sold;S.nota=d.nota||S.nota}}catch(e){}
+const save=()=>{try{localStorage.setItem("ob",JSON.stringify({orders:S.orders,sold:S.sold,nota:S.nota}))}catch(e){}};
+const $=s=>document.querySelector(s);
+const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2200)};
+const cartItems=()=>Object.entries(S.cart).map(([id,q])=>({...PROD.find(p=>p.id==id),q}));
+const cartTotal=()=>cartItems().reduce((a,i)=>a+i.p*i.q,0);
+
+const ROLES={proyek:{l:"Beranda",d:"",t:[["beranda","Beranda"]]},pelanggan:{l:"Pelanggan",d:"Lihat menu sebelum datang, pesan dari rumah, dan bayar tanpa antre.",t:[["menu","Menu"],["online","Pesan online"],["saya","Pesanan saya"]]},kasir:{l:"Kasir",d:"Catat pesanan, hitung total dan kembalian otomatis, rekap akhir hari tanpa tulis tangan.",t:[["kasir","Kasir"],["pesanan","Pesanan hari ini"],["rekap","Rekap harian"]]},pemilik:{l:"Pemilik outlet",d:"Pantau penjualan, stok, dan kanal online langsung, tanpa menunggu laporan.",t:[["stok","Stok & laporan"],["kanal","Kanal online"]]}};
+function setRole(k){keep();S.role=k;S.view=ROLES[k].t[0][0];render()}
+function nav(v){S.view=v;S.role=Object.keys(ROLES).find(r=>ROLES[r].t.some(t=>t[0]==v));render();window.scrollTo(0,0)}
+function render(){
+  const R=ROLES[S.role];
+  $("#roles").innerHTML=Object.entries(ROLES).map(([k,r])=>`<button class="${k==S.role?"on":""}" onclick="setRole('${k}')">${r.l}</button>`).join("");
+  $("#nav").innerHTML=R.t.length<2?"":R.t.map(t=>`<button data-v="${t[0]}" class="${t[0]==S.view?"on":""}">${t[1]}</button>`).join("");
+  $("#app").innerHTML=`<p class="mut" style="margin:0 0 12px">${R.d}</p>`+({beranda:vBeranda,menu:vMenu,online:vOnline,saya:vSaya,kasir:vKasir,pesanan:vPesanan,rekap:vRekap,stok:vStok,kanal:vKanal})[S.view]();
+}
+const go=v=>`onclick="nav('${v}')"`;
+function vBerandaOld(){
+  const P=[["Pelanggan",["Antri lama saat jam ramai","Ingin membayar praktis tanpa tunai","Tidak tahu menu yang tersedia sebelum datang"]],["Kasir",["Menghitung dan mencatat secara manual","Merekap penjualan di akhir hari","Rawan salah hitung kembalian"]],["Pemilik Outlet",["Laporan penjualan datang terlambat","Stok sulit dipantau","Belum menjangkau pembelian online"]]];
+  const K=["Pencatatan transaksi masih manual menggunakan buku nota atau kertas sehingga rawan salah hitung.","Ketergantungan pada pembayaran tunai berpotensi menggagalkan pembelian pelanggan yang tidak membawa uang tunai.","Jangkauan pasar terbatas, bergantung pada pembeli yang datang langsung ke Outlet.","Stok sulit diprediksi sehingga bisa kurang ataupun sisa."];
+  const H=["Bagaimana mempercepat dan merapikan pencatatan transaksi di kasir?","Bagaimana memudahkan pelanggan membayar dengan non-tunai?","Bagaimana menjangkau pembeli di luar area Outlet?","Bagaimana memantau stok dan data penjualan secara otomatis?"];
+  const S4=[["Operasional Kasir","Mengubah pencatatan manual menjadi sistem aplikasi kasir digital: daftar menu, input pesanan, dan struk digital.","kasir","Buka kasir"],["Cashless Payment","Peralihan pembayaran menggunakan QRIS dan e-wallet yang terhubung ke aplikasi kasir. Pelanggan memindai kode dengan e-wallet atau mobile banking.","kasir","Coba pembayaran"],["Online Channel & Online Delivery","Memperluas jangkauan pasar ke marketplace dan media sosial lewat katalog produk dan pemesanan online.","online","Buka form pesanan"],["Manajemen Stok & Data","Mengelola inventaris otomatis dari data transaksi harian: rekap stok dan laporan penjualan.","stok","Lihat laporan"]];
+  return `<section class="hero"><small>Digital Innovation</small><h2 style="margin-top:12px">Outlet Bakery</h2><p>Transformasi digital outlet bakery dengan pendekatan Design Thinking: dari kasir manual menjadi layanan yang lebih cepat, praktis, dan terpantau.</p><p style="font-size:13px;opacity:.85">Disusun oleh Anisa Ayu Martalina &amp; Saffana Dzakiro</p></section>
+  <section class="sec" style="margin-top:0"><h2>Kondisi awal</h2><p class="mut">Mengapa perlu bertransformasi</p><div class="g2">${K.map((k,i)=>`<div class="card"><span class="num">${i+1}</span><p style="margin:0">${k}</p></div>`).join("")}</div></section>
+  <section class="sec"><h2>Empathize</h2><p class="mut">Tahap 1 dari 4: memahami masalah dari tiga sudut pandang</p><div class="g3">${P.map(p=>`<div class="card"><h3 style="font-size:22px">${p[0]}</h3><ul>${p[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div></section>
+  <section class="sec"><h2>Define</h2><p class="mut">Tahap 2: merumuskan masalah</p><div class="callout"><b>Rumusan masalah</b><p style="margin:6px 0 0">Outlet Bakery membutuhkan cara kerja yang lebih cepat, praktis, dan terpantau agar dapat melayani pelanggan lebih baik dan menjangkau pasar lebih luas.</p></div>
+  <h3 style="font-size:22px;margin:16px 0 8px">How Might We</h3><div class="g2">${H.map(h=>`<div class="card">${h}</div>`).join("")}</div></section>
+  <section class="sec"><h2>Ideate</h2><p class="mut">Tahap 3: brainstorming. Dari banyaknya ide, dipilih 4 yang paling berdampak dan mudah diterapkan di Outlet Bakery.</p></section>
+  <section class="sec" style="margin-top:0"><h2>Prototype</h2><p class="mut">Tahap 4: bentuk awal solusi. Setiap prototype di bawah bisa dicoba langsung.</p><div class="g2">${S4.map((s,i)=>`<div class="card"><span class="num">${i+1}</span><h3 style="font-size:22px">${s[0]}</h3><p>${s[1]}</p><button class="chip" ${go(s[2])}>${s[3]}</button></div>`).join("")}</div></section>
+  <section class="sec"><div class="callout"><h2>Kesimpulan</h2><p style="margin:8px 0 0">Melalui tahap empathize hingga prototype, ditemukan bahwa permasalahan outlet bakery terletak pada proses operasionalnya. Permasalahan tersebut dijawab dengan transformasi digital berupa aplikasi kasir, pembayaran QRIS dan e-wallet, kanal penjualan online, serta pengelolaan stok dan data berbasis cloud. Solusi ini telah divisualisasikan dalam bentuk prototipe mockup sebagai bentuk awal yang siap dikembangkan lebih lanjut.</p></div></section>`;
+}
+function vKasir(){
+  const list=PROD.filter(p=>(S.cat=="Semua"||p.c==S.cat)&&p.n.toLowerCase().includes(S.q.toLowerCase()));
+  const items=cartItems(),n=items.reduce((a,i)=>a+i.q,0);
+  return `<div class="grid"><section>
+  <input id="q" placeholder="Cari roti atau kue" value="${S.q}" aria-label="Cari produk">
+  <div class="chips">${["Semua","Roti","Pastry","Minuman"].map(c=>`<button class="chip ${S.cat==c?"on":""}" onclick="S.cat='${c}';render()">${c}</button>`).join("")}</div>
+  <div class="prods">${list.map(p=>`<div class="prod"><div class="im" style="background:${p.bg}">${p.e}</div><p>${p.n}</p><div class="row"><span class="price">${fmt(p.p)}</span><button class="add" aria-label="Tambah ${p.n}" onclick="add(${p.id})">+</button></div></div>`).join("")||"<p class='mut'>Produk tidak ditemukan. Coba kata kunci lain.</p>"}</div></section>
+  <aside class="card"><div class="row"><h2>Pesanan</h2><span class="mut">${n} item</span></div><hr>
+  ${items.map(i=>`<div class="line"><span>${i.n} × ${i.q}</span><span>${fmt(i.p*i.q)}</span></div><div class="qty"><button onclick="dec(${i.id})" aria-label="Kurangi">−</button><button class="p" onclick="add(${i.id})" aria-label="Tambah">+</button></div>`).join("")||"<p class='mut'>Belum ada pesanan. Ketuk + pada roti untuk menambah.</p>"}
+  <hr><div class="row"><span class="mut">Total</span><span class="total">${fmt(cartTotal())}</span></div>
+  <button class="btn" ${n?"":"disabled"} onclick="openPay()">Bayar</button></aside></div>`;
+}
+function add(id){S.cart[id]=(S.cart[id]||0)+1;render()}
+function dec(id){if(--S.cart[id]<=0)delete S.cart[id];render()}
+
+function qrSvg(seed){
+  let s=seed,r=()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff,N=25,o="";
+  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#1d2a1f"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#1d2a1f"/>`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);if(!f&&r()>.52)o+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#1d2a1f"/>`}
+  return `<svg class="qr" viewBox="0 0 ${N} ${N}" role="img" aria-label="Kode QRIS contoh">${o}${fin(0,0)}${fin(18,0)}${fin(0,18)}</svg>`;
+}
+let payM="QRIS",paid=false;
+function openPay(){payM="QRIS";paid=false;payUI();$("#modal").classList.add("show")}
+function closeM(){$("#modal").classList.remove("show")}
+function payUI(){
+  const it=cartItems(),t=cartTotal();
+  $("#mbody").innerHTML=`<div class="row"><h2>Pembayaran</h2><button class="chip" onclick="closeM()" aria-label="Tutup">Tutup</button></div>
+  <div class="pay" style="margin-top:12px"><span style="color:#e8c9a0">Total pembayaran</span><div class="total">${fmt(t)}</div><small>${it.map(i=>i.n+" × "+i.q).join(", ")}</small></div>
+  <div class="chips">${["QRIS","E-wallet","Tunai"].map(m=>`<button class="chip ${payM==m?"on":""}" onclick="payM='${m}';payUI()">${m}</button>`).join("")}</div>
+  ${paid?`<div class="card struk"><h2 style="text-align:center">Struk digital</h2><p style="text-align:center;margin:0" class="mut">Outlet Bakery<br>Nota #${S.last.no} · ${S.last.w}</p><hr>${S.last.it.map(i=>`<div class="line"><span>${i.q} x ${i.n}</span><span>${fmt(i.p*i.q)}</span></div>`).join("")}<hr><div class="line"><b>Total</b><b>${fmt(S.last.t)}</b></div><div class="line"><span>Metode</span><span>${S.last.m}</span></div><p style="text-align:center"><span class="tag ok">Lunas · tercatat di laporan</span></p></div><button class="btn" onclick="closeM()">Selesai</button>`:
+  `<div class="card" style="text-align:center">${payM=="Tunai"?`<p>Terima uang tunai sebesar <b>${fmt(t)}</b>.</p><input id="cash" inputmode="numeric" placeholder="Uang diterima (Rp)" oninput="kemb(${t})" aria-label="Uang diterima"><p id="kb" class="mut">Kembalian akan dihitung otomatis</p>`:qrSvg(t)+`<p class="mut">Pelanggan memindai kode ini dengan aplikasi ${payM=="QRIS"?"e-wallet atau mobile banking":"e-wallet"}.</p>`}<span class="tag">● Menunggu pembayaran</span></div>
+  <button class="btn" onclick="confirmPay()">${payM=="Tunai"?"Tandai lunas":"Cek status pembayaran"}</button><button class="btn alt" onclick="closeM()">Batalkan transaksi</button>`}`;
+}
+function kemb(t){const v=+document.getElementById("cash").value.replace(/\D/g,"")||0;document.getElementById("kb").textContent=v>=t?"Kembalian: "+fmt(v-t):"Uang kurang "+fmt(t-v)}
+function confirmPay(){if(payM=="Tunai"){const c=document.getElementById("cash"),v=c?+c.value.replace(/\D/g,""):0;if(v<cartTotal())return toast("Uang diterima kurang dari total")}
+  const it=cartItems();S.last={it,t:cartTotal(),m:payM,no:S.nota+1,w:new Date().toLocaleString("id-ID")};S.sold+=it.reduce((a,i)=>a+i.q,0);S.nota++;S.rev=(S.rev||0)+S.last.t;S.byM[S.last.m]=(S.byM[S.last.m]||0)+S.last.t;S.hist.unshift(S.last);save();S.cart={};paid=true;payUI();render();
+}
+
+function vOnline(){
+  const o=S.on,pro=PROD.filter(p=>p.c!="Minuman"),tot=pro.reduce((a,p)=>a+p.p*(o.qty[p.id]||0),0);
+  const st=`<div class="steps"><b class="on">1</b><i></i><b class="${o.step>=2?"on":""}">2</b><i></i><b class="${o.step>=3?"on":""}">3</b></div>`;
+  if(o.step==3)return `<div class="card" style="max-width:480px;margin:auto">${st}<h2>Pesanan terkirim</h2><p>Terima kasih, ${o.nama}. Kami akan menghubungi ${o.wa} lewat WhatsApp untuk konfirmasi.</p>${S.lo&&S.lo.cara!="Ambil di toko"?`<p class="mut" style="margin:12px 0 0">Pesan otomatis ke WhatsApp ${o.wa}:</p>${chat(S.lo)}`:""}<button class="btn" onclick="S.on.step=1;S.on.qty={};nav('saya')">Lihat pesanan saya</button></div>`;
+  if(o.step==2){const l=pro.filter(p=>o.qty[p.id]);return `<div class="card" style="max-width:480px;margin:auto"><h2>‹ Ringkasan pesanan</h2>${st}
+  <div class="line"><span class="mut">Nama</span><b>${o.nama}</b></div><div class="line"><span class="mut">WhatsApp</span><b>${o.wa}</b></div><hr>
+  ${l.map(p=>`<div class="line"><span>${o.qty[p.id]} x ${p.n}</span><span>${fmt(p.p*o.qty[p.id])}</span></div>`).join("")}<hr><div class="line"><b>Total</b><b class="total" style="font-size:22px">${fmt(tot)}</b></div>
+  <div class="stat" style="margin:12px 0"><b style="font-size:18px">${o.cara=="Ambil di toko"?"Ambil":"Antar"} sore, ${o.jam}</b><small>${o.cara=="Ambil di toko"?"Tanpa antre di kasir":"Ongkos kirim dikonfirmasi lewat WhatsApp"}</small></div>
+  <p class="mut">Metode pembayaran</p><div class="f">${[["QRIS","QRIS / e-wallet","Semua e-wallet, satu kode"],["Bayar di toko","Bayar di toko","Bayar saat pesanan diambil"]].map(m=>`<div class="opt ${o.metode==m[0]?"on":""}" role="radio" tabindex="0" onclick="S.on.metode='${m[0]}';render()"><div><b>${m[1]}</b><br><small class="mut">${m[2]}</small></div></div>`).join("")}</div>
+  <button class="btn" onclick="sendOrder()">Bayar dan kirim pesanan</button><button class="btn alt" onclick="S.on.step=1;render()">Ubah pesanan</button></div>`}
+  return `<div class="card" style="max-width:480px;margin:auto"><h2>Isi pesanan</h2>${st}<div class="f">
+  <div class="two"><div>Nama<input id="on_n" value="${o.nama}" placeholder="Nama"></div><div>WhatsApp<input id="on_w" value="${o.wa}" placeholder="Nomor WhatsApp" inputmode="tel"></div></div>
+  <b>Pilihan roti</b>${pro.map(p=>`<div class="row opt" style="cursor:default"><div><b>${p.n}</b><br><small class="mut">${fmt(p.p)}</small></div><div class="qty"><button onclick="oq(${p.id},-1)" aria-label="Kurangi">−</button>${o.qty[p.id]||0}<button class="p" onclick="oq(${p.id},1)" aria-label="Tambah">+</button></div></div>`).join("")}
+  <b>Cara terima</b><div class="two">${["Ambil di toko","Antar lewat kurir"].map(c=>`<button class="chip ${o.cara==c?"on":""}" onclick="S.on.cara='${c}';render()">${c}</button>`).join("")}</div>
+  ${o.cara!="Ambil di toko"?`Alamat lengkap<textarea id="on_a" rows="3" placeholder="Tulis alamat lengkap">${o.alamat}</textarea>Patokan atau titik lokasi<input id="on_p" value="${o.patokan}" placeholder="Contoh: depan minimarket, tautan Google Maps">`:""}
+  <b>Jam ${o.cara=="Ambil di toko"?"ambil":"antar"}</b><div class="chips">${["15.00-16.00","16.00-17.00","17.00-18.00"].map(j=>`<button class="chip ${o.jam==j?"on":""}" onclick="S.on.jam='${j}';render()">${j}</button>`).join("")}</div></div>
+  <div class="row" style="margin-top:8px"><div><small class="mut">Total</small><div class="total">${fmt(tot)}</div></div><button class="btn" style="width:auto;padding:14px 32px" onclick="toStep2()">Lanjut</button></div></div>`;
+}
+function oq(id,d){keep();S.on.qty[id]=Math.max(0,(S.on.qty[id]||0)+d);render()}
+function keep(){const g=i=>document.getElementById(i);if(g("on_n")){S.on.nama=g("on_n").value;S.on.wa=g("on_w").value}if(g("on_a")){S.on.alamat=g("on_a").value;S.on.patokan=g("on_p").value}}
+function toStep2(){keep();const o=S.on;
+  if(!o.nama||!o.wa)return toast("Isi nama dan nomor WhatsApp dulu");
+  if(!Object.values(o.qty).some(v=>v))return toast("Pilih minimal satu roti");
+  if(o.cara!="Ambil di toko"&&!o.alamat)return toast("Isi alamat lengkap untuk pengantaran");
+  o.step=2;render()}
+function sendOrder(){const o=S.on,pro=PROD.filter(p=>o.qty[p.id]);
+  S.orders.push({mine:true,wa:o.wa,cara:o.cara,nama:o.nama,item:pro.map(p=>o.qty[p.id]+" x "+p.n).join(", "),total:pro.reduce((a,p)=>a+p.p*o.qty[p.id],0),bayar:o.metode=="QRIS"?"Lunas QRIS":"Bayar di toko",jam:(o.cara=="Ambil di toko"?"Ambil ":"Antar ")+o.jam.replace(/\./g,".")+"",done:false});
+  save();S.lo=S.orders[S.orders.length-1];o.step=3;render()}
+
+function vBeranda(){
+  const fav=PROD.filter(p=>[1,2,5].includes(p.id));
+  const F=[["Tanpa antre","Pesan dari rumah, pilih jam ambil, lalu langsung ambil di outlet."],["Bayar praktis","QRIS dan e-wallet, atau bayar di toko kalau kamu lebih suka tunai."],["Bisa diantar kurir","Isi alamat dan patokan lokasi, kami antar sesuai jam pilihanmu."],["Kabar lewat WhatsApp","Pesananmu diterima dan diproses, kamu langsung mendapat pesannya."]];
+  return `<section class="hero"><h2>Roti hangat, pesan tanpa antre.</h2><p>Pilih roti favoritmu dari rumah, bayar dengan QRIS, lalu ambil di Outlet Bakery atau minta diantar kurir.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn" style="width:auto;margin:0;padding:12px 26px;background:#fbe6d0;color:#1f3a2c" ${go('online')}>Pesan sekarang</button><button class="btn" style="width:auto;margin:0;padding:12px 26px;background:none;color:#fbe6d0;border:1.5px solid #fbe6d0" ${go('menu')}>Lihat menu</button></div></section>
+  <section class="sec" style="margin-top:0"><div class="row"><h2>Menu favorit</h2><button class="chip" ${go('menu')}>Semua menu</button></div><div class="prods" style="margin-top:12px">${fav.map(p=>`<div class="prod"><div class="im" style="background:${p.bg}">${p.e}</div><p>${p.n}</p><div class="row"><span class="price">${fmt(p.p)}</span><button class="add" aria-label="Pesan ${p.n}" onclick="S.on.qty[${p.id}]=(S.on.qty[${p.id}]||0)+1;nav('online')">+</button></div></div>`).join("")}</div></section>
+  <section class="sec"><h2>Cara pesan</h2><div class="g3" style="margin-top:12px">${[["Pilih roti","Buka menu, pilih roti, dan tentukan jumlahnya."],["Bayar","Bayar lewat QRIS atau e-wallet, atau nanti di toko."],["Ambil atau diantar","Ambil di outlet tanpa antre, atau tunggu kurir sampai di rumah."]].map((s,i)=>`<div class="card"><span class="num">${i+1}</span><h3 style="font-size:22px">${s[0]}</h3><p style="margin:4px 0 0">${s[1]}</p></div>`).join("")}</div></section>
+  <section class="sec"><h2>Kenapa pesan di Outlet Bakery</h2><div class="g2" style="margin-top:12px">${F.map(f=>`<div class="card"><h3 style="font-size:22px">${f[0]}</h3><p style="margin:4px 0 0">${f[1]}</p></div>`).join("")}</div></section>
+  <section class="sec"><div class="callout"><h2>Untuk tim outlet</h2><p style="margin:6px 0 12px">Kasir mencatat pesanan dan pembayaran, pemilik memantau stok dan penjualan.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="chip" ${go('kasir')}>Buka kasir</button><button class="chip" ${go('stok')}>Lihat laporan pemilik</button></div></div></section>
+  <p class="mut" style="text-align:center;margin-top:28px;font-size:12px">Outlet Bakery · Proyek Digital Innovation oleh Anisa Ayu Martalina &amp; Saffana Dzakiro</p>`;
+}
+const SISA={1:8,2:3,3:12,4:0,5:9,6:6,7:20};
+function vMenu(){
+  const l=PROD.filter(p=>p.c!="Minuman");
+  return `<div class="prods">${l.map(p=>{const s=SISA[p.id];return `<div class="prod"><div class="im" style="background:${p.bg}">${p.e}</div><p>${p.n}</p><div class="row"><span class="price">${fmt(p.p)}</span><span class="tag ${s>3?"ok":""}">${s==0?"Habis":s>3?"Tersedia":"Tinggal "+s}</span></div><button class="chip" style="margin-top:8px;width:100%" ${s==0?"disabled":""} onclick="S.on.qty[${p.id}]=(S.on.qty[${p.id}]||0)+1;nav('online')">Pesan</button></div>`}).join("")}</div><div class="callout" style="margin-top:14px"><b>Pesan dari rumah, ambil tanpa antre</b><p style="margin:4px 0 0">Pilih jam ambil 15.00-18.00, lalu bayar lewat QRIS atau di toko.</p></div>`;
+}
+function vSaya(){
+  const m=S.orders.filter(o=>o.mine);
+  if(!m.length)return `<div class="card"><h2>Belum ada pesanan</h2><p class="mut">Pesanan yang kamu buat akan muncul di sini beserta statusnya.</p><button class="btn" style="width:auto;padding:12px 28px" onclick="nav('online')">Buat pesanan</button></div>`;
+  return `<div class="f">${m.map(o=>`<div class="card"><div class="row"><h3 style="font-size:22px">${o.nama}</h3><span class="tag ${o.done?"ok":""}">${o.done?"Siap diambil / selesai":"Sedang disiapkan"}</span></div><div class="steps" style="margin:12px 0 4px"><b class="on">✓</b><i></i><b class="on">✓</b><i></i><b class="${o.done?"on":""}">${o.done?"✓":"·"}</b></div><small class="mut">Diterima · Disiapkan · Selesai</small><p style="margin:8px 0 2px">${o.item}</p><b>${fmt(o.total)}</b> <span class="mut">· ${o.bayar} · ${o.jam}</span>${o.cara&&o.cara!="Ambil di toko"?chat(o):""}</div>`).join("")}</div>`;
+}
+function vRekap(){
+  const n=S.hist.length,it=S.hist.reduce((a,h)=>a+h.it.reduce((x,i)=>x+i.q,0),0);
+  return `<div class="stats"><div class="stat dk"><small>Pendapatan sesi ini</small><b>${fmt(S.rev||0)}</b></div><div class="stat"><small>Transaksi</small><b>${n} <small style="font:14px Poppins">nota · ${it} item</small></b></div></div>
+  <div class="card"><h2>Per metode bayar</h2>${["QRIS","E-wallet","Tunai"].map(m=>`<div class="line"><span>${m}</span><b>${fmt(S.byM[m]||0)}</b></div>`).join("")}<hr><p class="mut" style="margin:0">Rekap dibuat otomatis dari setiap pembayaran, jadi tidak perlu menghitung ulang di akhir hari.</p></div>
+  <div class="card" style="margin-top:12px"><h2>Riwayat transaksi</h2>${S.hist.map(h=>`<div class="line"><span>#${h.no} · ${h.it.map(i=>i.q+" x "+i.n).join(", ")}</span><b>${fmt(h.t)}</b></div>`).join("")||"<p class='mut'>Belum ada transaksi. Selesaikan pembayaran di halaman Kasir.</p>"}</div>`;
+}
+function waMsg(o){return `Halo ${o.nama}! Pesanan kamu sudah kami terima dan sedang diproses.\n\n${o.item}\nTotal: ${fmt(o.total)}\n${o.jam}\n\nOngkos kirim akan kami konfirmasi lewat chat ini. Terima kasih telah memesan di Outlet Bakery!`}
+function waLink(o){return "https://wa.me/"+o.wa.replace(/\D/g,"").replace(/^0/,"62")+"?text="+encodeURIComponent(waMsg(o))}
+function chatOld(o){return `<div style="background:#e7ddd0;border-radius:16px;padding:12px;margin-top:10px;color:#1d2a1f"><div style="font-weight:600;margin-bottom:8px">Outlet Bakery <small style="font-weight:400;opacity:.7">WhatsApp otomatis</small></div><div style="background:#d9fdd3;border-radius:4px 14px 14px 14px;padding:10px 12px;white-space:pre-line;max-width:94%">${waMsg(o)}</div></div>`}
+function chat(o){const t=o.t||(o.t=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}).replace(".",":"));
+  return `<div class="wa"><div class="wa-h"><div class="wa-av">🥐</div><div><b>Outlet Bakery</b><small>akun bisnis · online</small></div></div><div class="wa-b"><span class="wa-d">Hari ini</span><div class="wa-m">${waMsg(o)}<span class="wa-t">${t}</span></div></div><div class="wa-f"><span>Ketik pesan</span><i>➤</i></div></div>`}
+function cp(){try{navigator.clipboard.writeText(S.csv).then(()=>toast("CSV disalin"),()=>toast("Gagal menyalin, blok teks lalu salin manual"))}catch(e){toast("Gagal menyalin, blok teks lalu salin manual")}}
+function dl(){
+  const rows=[["LAPORAN OUTLET BAKERY"],["Item terjual",S.sold],["Jumlah nota",S.nota],[],["Rekap produksi besok"],["Roti","Pre-order","Sisa hari ini","Buat besok"],...PREORDER.map(r=>[r[0],r[1],r[2],Math.max(0,r[1]+2-r[2])]),[],["Stok bahan"],["Bahan","Tersisa","Kapasitas","Satuan"],...BAHAN.map(b=>[b[0],b[1],b[2],b[3]]),[],["Penjualan per jam"],["Jam","Item"],...JAM.map(j=>[j[0]+":00",j[1]]),[],["Penjualan 7 hari"],["Hari","Roti terjual"],...MINGGU];
+  const csv=rows.map(r=>r.map(c=>'"'+c+'"').join(",")).join("\r\n");S.csv=csv;
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="rekap-outlet-bakery.csv";document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  $("#mbody").innerHTML=`<div class="row"><h2>Hasil rekap (CSV)</h2><button class="chip" onclick="closeM()">Tutup</button></div><p class="mut">File rekap-outlet-bakery.csv diunduh otomatis. Jika tidak muncul di folder Downloads, pakai tombol Salin CSV lalu tempel ke Excel atau Google Sheets.</p><div style="max-height:42vh;overflow:auto;margin:8px 0"><table style="font-size:12px">${rows.map(r=>`<tr>${r.map((c,i)=>`<td ${r.length==1?'colspan="4" style="font-weight:700;padding-top:12px"':''}>${c}</td>`).join("")}</tr>`).join("")}</table></div><button class="btn" onclick="cp()">Salin CSV</button>`;
+  $("#modal").classList.add("show");
+}
+const KANAL=[["Di toko",64],["WhatsApp",18],["Marketplace",12],["Instagram",9]];
+function vKanal(){
+  const on=S.orders.filter(o=>o.mine).length;
+  return `<div class="g2"><div class="card"><h2>Penjualan per kanal</h2><small class="mut">Contoh data hari ini (item)</small>${KANAL.map(k=>`<div style="margin-top:10px"><div class="row"><span>${k[0]}</span><b>${k[1]}</b></div><div class="prog"><i style="width:${k[1]/64*100}%"></i></div></div>`).join("")}<p class="mut" style="margin-top:12px">Pesanan online baru dari form: <b>${on}</b></p></div>
+  <div class="card"><h2>Katalog online</h2><small class="mut">Produk yang tampil di marketplace dan media sosial</small>${PROD.filter(p=>p.c!="Minuman").map(p=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>${p.e} ${p.n}<br><small class="price">${fmt(p.p)}</small></span><button class="chip ${S.pub[p.id]===false?"":"on"}" onclick="S.pub[${p.id}]=S.pub[${p.id}]===false;render()">${S.pub[p.id]===false?"Disembunyikan":"Tampil"}</button></div>`).join("")}</div></div>`;
+}
+function vPesanan(){
+  const a=S.orders.filter(o=>!o.done),rev=a.reduce((x,o)=>x+o.total,0);
+  return `<div class="stats"><div class="stat"><small>Pesanan</small><b>${a.length}</b></div><div class="stat"><small>Pendapatan</small><b>${fmt(rev)}</b></div></div>
+  <div class="f">${a.map((o,i)=>`<div class="card"><div class="row"><h3 style="font-size:22px">${o.nama}</h3><span class="tag ${o.bayar.startsWith("Lunas")?"ok":""}">${o.bayar}</span></div><p style="margin:8px 0 2px">${o.item}</p><b>${fmt(o.total)}</b><div class="row" style="margin-top:8px"><small class="mut">${o.jam}</small><span>${o.wa&&o.cara!="Ambil di toko"?`<a class="chip" style="text-decoration:none;display:inline-block;margin-right:6px" target="_blank" rel="noopener" href="${waLink(o)}">Kirim WA</a>`:""}<button class="chip" onclick="done(${S.orders.indexOf(o)})">Tandai selesai</button></span></div></div>`).join("")||"<p class='mut'>Semua pesanan selesai. Pesanan baru dari halaman Pesan online akan muncul di sini.</p>"}</div>`;
+}
+function done(i){S.orders[i].done=true;S.sold+=1;save();toast("Pesanan ditandai selesai");render()}
+
+function vStok(){
+  const mx=Math.max(...JAM.map(j=>j[1])),mw=Math.max(...MINGGU.map(j=>j[1]));
+  return `<div class="row" style="margin-bottom:12px"><div><h2>Stok &amp; Laporan</h2><small class="mut"><span style="color:var(--ok)">●</span> Cloud real-time</small></div><button class="chip" onclick="dl()">Unduh rekap (CSV)</button></div>
+  <div class="stats"><div class="stat dk"><small>Terjual</small><b>${S.sold} <small style="font:14px Poppins">item</small></b></div><div class="stat" style="background:var(--card);border:1px solid var(--line)"><small>Transaksi</small><b>${S.nota} <small style="font:14px Poppins">nota</small></b></div></div>
+  <div class="grid"><div class="f"><div class="card"><h2>Stok bahan</h2>${BAHAN.map(b=>{const pct=b[1]/b[2]*100,low=pct<25;return `<div style="margin-top:12px"><div class="row"><span>${b[0]}${low?` <span class="tag">Hampir habis</span>`:""}</span><span class="mut">${b[1]} / ${b[2]} ${b[3]}</span></div><div class="prog ${low?"low":""}"><i style="width:${pct}%"></i></div></div>`}).join("")}
+  <button class="btn" onclick="toast('Daftar belanja: cokelat batang 12 kg, mentega 12 kg')">Buat daftar belanja bahan</button></div>
+  <div class="card"><h2>Penjualan per jam</h2><div class="bars">${JAM.map(j=>`<div class="${j[1]==mx?"hi":""}"><i style="height:${j[1]/mx*100}%"></i>${j[0]}</div>`).join("")}</div></div></div>
+  <div class="f"><div class="card"><h2>Rekap dan produksi besok</h2><table><tr class="mut"><th>Roti</th><th>Pre-order</th><th>Sisa</th><th>Buat besok</th></tr>${PREORDER.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="mk">${Math.max(0,r[1]+2-r[2])}</td></tr>`).join("")}</table><p class="stat" style="font-size:12px;margin-top:12px">Buat besok = pre-order besok + cadangan 2 − sisa hari ini</p></div>
+  <div class="card"><h2>Roti terjual per hari</h2><small class="mut">7 hari terakhir</small><div class="bars">${MINGGU.map(j=>`<div class="${j[1]==mw?"hi":""}"><i style="height:${j[1]/mw*100}%"></i>${j[1]}<br>${j[0]}</div>`).join("")}</div><div class="row" style="margin-top:10px"><span class="mut">Roti sisa minggu ini</span><b>Turun 40%</b></div></div></div></div>`;
+}
+function dlOld(){const rows=[["Roti","Pre-order","Sisa","Buat besok"],...PREORDER.map(r=>[r[0],r[1],r[2],Math.max(0,r[1]+2-r[2])])];
+  const b=new Blob([rows.map(r=>r.join(",")).join("\n")],{type:"text/csv"});
+  toast("Unduhan file tidak tersedia di halaman ini; salin data dari tabel rekap")}
+
+document.addEventListener("click",e=>{const b=e.target.closest("#nav button");if(b){keep();S.view=b.dataset.v;render()}});
+document.addEventListener("input",e=>{if(e.target.id=="q"){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$("#q");q.focus();q.setSelectionRange(p,p)}});
+$("#modal").addEventListener("click",e=>{if(e.target.id=="modal")closeM()});
+render();
+</script>
+</body>
+</html>
