@@ -1,17 +1,43 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api/laravelClient";
 import {
-  DEMO_SESSION_COOKIE_NAME,
-  parseDemoSession,
-} from "@/lib/auth/demoAuth";
+  buildAuthSession,
+  parseSession,
+  serializeSession,
+  SESSION_COOKIE_NAME,
+  type LaravelUserPayload,
+} from "@/lib/auth/sessionCookie";
 
-/**
- * Mengembalikan sesi akun demo sementara dari cookie browser.
- * TODO: Ganti sepenuhnya dengan Supabase Auth saat tahap produksi.
- */
 export async function GET() {
   const cookieStore = await cookies();
-  const raw = cookieStore.get(DEMO_SESSION_COOKIE_NAME)?.value;
-  const session = parseDemoSession(raw);
-  return NextResponse.json({ session });
+  const parsed = parseSession(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+
+  if (!parsed) {
+    return NextResponse.json({ session: null });
+  }
+
+  try {
+    const me = await apiFetch<{ user: LaravelUserPayload }>("/api/v1/auth/me", {
+      token: parsed.token,
+    });
+    const refreshed = buildAuthSession(me.user, parsed.token);
+    const response = NextResponse.json({ session: refreshed });
+    response.cookies.set(SESSION_COOKIE_NAME, serializeSession(refreshed), {
+      httpOnly: false,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+    return response;
+  } catch {
+    const response = NextResponse.json({ session: null });
+    response.cookies.set(SESSION_COOKIE_NAME, "", {
+      httpOnly: false,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 0,
+    });
+    return response;
+  }
 }

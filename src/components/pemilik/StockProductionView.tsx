@@ -1,100 +1,151 @@
 "use client";
 
-import { useState } from "react";
-import {
-  computeOwnerProductionPlan,
-  sortIngredientsLowFirst,
-} from "@/components/pemilik/ownerAnalytics";
+import React, { useState } from "react";
 import { useBakery } from "@/context/BakeryContext";
+import { apiFetch } from "@/lib/api/laravelClient";
+import type { Ingredient } from "@/types/bakery";
 
 export function StockProductionView() {
   const {
-    products,
+    auth,
     ingredients,
+    inventoryMovements,
     ingredientsLoading,
-    staffOrders,
+    refreshIngredients,
     showToast,
   } = useBakery();
 
-  const [shoppingModalOpen, setShoppingModalOpen] = useState(false);
+  const [newMatOpen, setNewMatOpen] = useState(false);
+  const [matForm, setMatForm] = useState({
+    name: "",
+    category: "bahan_baku" as "bahan_baku" | "kemasan" | "lainnya",
+    stock: "10",
+    capacity: "30",
+    min_stock: "5",
+    unit: "kg",
+  });
 
-  const sortedIngredients = sortIngredientsLowFirst(ingredients);
-  const itemsToBuy = sortedIngredients
-    .map((item) => {
-      const shortage = Math.max(0, Number(item.capacity) - Number(item.stock));
-      const pct = Math.round((Number(item.stock) / Number(item.capacity)) * 100);
-      return {
-        ...item,
-        shortage,
-        pct,
-        isLow: pct < 25,
-      };
-    })
-    .filter((item) => item.shortage > 0);
+  const [moveTarget, setMoveTarget] = useState<Ingredient | null>(null);
+  const [moveType, setMoveType] = useState<"in" | "out" | "adjustment">("in");
+  const [moveQty, setMoveQty] = useState("5");
+  const [moveNotes, setMoveNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const shoppingListText = itemsToBuy
-    .map(
-      (item) =>
-        `- ${item.name}: beli ${item.shortage} ${item.unit} (tersisa ${item.stock}/${item.capacity} ${item.unit}${item.isLow ? " - Hampir habis" : ""})`
-    )
-    .join("\n");
-
-  const handleCopyShoppingList = async () => {
+  const handleAddMaterial = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth?.token) return;
+    setSubmitting(true);
     try {
-      await navigator.clipboard.writeText(
-        `Daftar Belanja Bahan Outlet Bakery:\n${shoppingListText}`
-      );
-      showToast("Daftar belanja berhasil disalin");
-    } catch {
-      showToast("Gagal menyalin daftar belanja");
+      await apiFetch("/api/v1/owner/inventory", {
+        method: "POST",
+        token: auth.token,
+        body: JSON.stringify({
+          name: matForm.name.trim(),
+          category: matForm.category,
+          stock: Number(matForm.stock),
+          capacity: Number(matForm.capacity),
+          min_stock: Number(matForm.min_stock),
+          unit: matForm.unit.trim(),
+        }),
+      });
+      showToast("Bahan baku berhasil ditambahkan");
+      setNewMatOpen(false);
+      setMatForm({
+        name: "",
+        category: "bahan_baku",
+        stock: "10",
+        capacity: "30",
+        min_stock: "5",
+        unit: "kg",
+      });
+      await refreshIngredients();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Gagal menambah bahan baku.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const productionPlan = computeOwnerProductionPlan(products, staffOrders);
+  const handleRecordMovement = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!auth?.token || !moveTarget) return;
+    setSubmitting(true);
+    try {
+      await apiFetch(`/api/v1/owner/inventory/${moveTarget.id}/movement`, {
+        method: "POST",
+        token: auth.token,
+        body: JSON.stringify({
+          type: moveType,
+          qty: Number(moveQty),
+          notes: moveNotes.trim() || null,
+        }),
+      });
+      showToast(`Pergerakan stok ${moveTarget.name} tercatat`);
+      setMoveTarget(null);
+      setMoveNotes("");
+      await refreshIngredients();
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Gagal mencatat pergerakan stok.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-[36px] sm:text-[40px] font-bold leading-tight">
-          Stok &amp; Produksi
-        </h1>
-        <p className="text-[var(--mut)] text-sm mt-0.5 mb-0">
-          Pantau ketersediaan bahan baku dan rencana produksi roti besok.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[36px] sm:text-[40px] font-bold leading-tight">
+            Bahan Baku &amp; Inventori
+          </h1>
+          <p className="text-[var(--mut)] text-sm mt-0.5 mb-0">
+            Kelola stok bahan baku dan catat pergerakan keluar-masuk inventori secara real-time.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setNewMatOpen(true)}
+          className="ob-chip on !min-h-[44px] !px-5 text-xs"
+        >
+          + Tambah bahan baku
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Kiri: Daftar Stok Bahan */}
         <section
           className="ob-card !p-5 lg:col-span-6 space-y-4"
           aria-labelledby="stok-bahan-heading"
         >
-          <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center justify-between gap-2">
             <h2 id="stok-bahan-heading" className="text-[24px] font-bold">
-              Stok bahan
+              Daftar bahan baku
             </h2>
             <span className="text-xs text-[var(--mut)]">
-              Diurutkan dari stok terendah
+              {ingredients.length} item tercatat
             </span>
           </div>
 
           {ingredientsLoading && ingredients.length === 0 ? (
             <p className="text-[var(--mut)] m-0">Memuat stok bahan...</p>
-          ) : sortedIngredients.length === 0 ? (
+          ) : ingredients.length === 0 ? (
             <p className="text-[var(--mut)] m-0">Belum ada data bahan baku.</p>
           ) : (
-            <div className="space-y-3.5">
-              {sortedIngredients.map((item) => {
+            <div className="space-y-4">
+              {ingredients.map((item) => {
                 const pct = Math.min(
                   100,
-                  Math.round((Number(item.stock) / Number(item.capacity)) * 100)
+                  Math.round((Number(item.stock) / Math.max(1, Number(item.capacity))) * 100)
                 );
-                const isLow = pct < 25;
+                const isLow = item.stock <= item.min_stock || pct < 25;
 
                 return (
-                  <div key={item.id}>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="font-medium flex items-center gap-2">
+                  <div
+                    key={item.id}
+                    className="p-3 rounded-2xl border border-[var(--line)] space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-semibold flex items-center gap-2">
                         <span>{item.name}</span>
                         {isLow && <span className="ob-tag">Hampir habis</span>}
                       </span>
@@ -102,14 +153,8 @@ export function StockProductionView() {
                         {item.stock} / {item.capacity} {item.unit} ({pct}%)
                       </span>
                     </div>
-                    <div
-                      className="h-2.5 bg-[var(--line)] rounded-full overflow-hidden"
-                      role="progressbar"
-                      aria-valuenow={pct}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={`Stok ${item.name} tersisa ${pct} persen`}
-                    >
+
+                    <div className="h-2.5 bg-[var(--line)] rounded-full overflow-hidden">
                       <div
                         className="h-full rounded-full"
                         style={{
@@ -118,138 +163,278 @@ export function StockProductionView() {
                         }}
                       />
                     </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <small className="text-[var(--mut)] text-xs">
+                        Min. stok: {item.min_stock} {item.unit}
+                      </small>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMoveTarget(item);
+                          setMoveType("in");
+                          setMoveQty("5");
+                          setMoveNotes("");
+                        }}
+                        className="ob-chip !py-1.5 !px-3 text-xs"
+                      >
+                        Catat masuk/keluar
+                      </button>
+                    </div>
                   </div>
                 );
               })}
             </div>
           )}
-
-          <button
-            type="button"
-            onClick={() => setShoppingModalOpen(true)}
-            className="ob-btn !min-h-[48px]"
-          >
-            Buat daftar belanja bahan
-          </button>
         </section>
 
-        {/* Kanan: Tabel Rekap Produksi Besok */}
+        {/* Kanan: Riwayat Pergerakan Inventori (inventori_movement) */}
         <section
           className="ob-card !p-5 lg:col-span-6 space-y-4"
-          aria-labelledby="produksi-besok-heading"
+          aria-labelledby="riwayat-movement-heading"
         >
-          <h2 id="produksi-besok-heading" className="text-[24px] font-bold">
-            Rekap produksi besok
+          <h2 id="riwayat-movement-heading" className="text-[24px] font-bold">
+            Riwayat pergerakan stok
           </h2>
 
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-center text-[14px]">
-              <thead>
-                <tr className="text-[var(--mut)] border-b border-[var(--line)]">
-                  <th className="py-2.5 px-2 text-left font-medium">Roti</th>
-                  <th className="py-2.5 px-2 font-medium">Pre-order besok</th>
-                  <th className="py-2.5 px-2 font-medium">Sisa hari ini</th>
-                  <th className="py-2.5 px-2 font-bold text-[var(--ink)] bg-[var(--soft)] rounded-t-xl">
-                    Buat besok
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {productionPlan.map((row) => (
-                  <tr
-                    key={row.productId}
-                    className="border-b border-[var(--line)] last:border-b-0"
-                  >
-                    <td className="py-2.5 px-2 text-left font-medium">
-                      {row.productName}
-                    </td>
-                    <td className="py-2.5 px-2 tabular-nums">
-                      {row.preOrderTomorrow}
-                    </td>
-                    <td className="py-2.5 px-2 tabular-nums">
-                      {row.remainingToday}
-                    </td>
-                    <td className="py-2.5 px-2 bg-[var(--soft)] font-bold tabular-nums text-[16px]">
-                      {row.makeTomorrow}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <p className="text-xs text-[var(--mut)] m-0 pt-1">
-            Rumus: buat besok = pre-order besok + cadangan 2 − sisa hari ini,
-            dengan nilai minimum 0.
-          </p>
+          {inventoryMovements.length === 0 ? (
+            <p className="text-[var(--mut)] text-sm m-0">
+              Belum ada catatan pergerakan stok.
+            </p>
+          ) : (
+            <div className="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+              {inventoryMovements.map((mov) => (
+                <div
+                  key={mov.id}
+                  className="p-3 rounded-xl border border-[var(--line)] flex items-start justify-between gap-2"
+                >
+                  <div>
+                    <strong className="block text-sm">
+                      {mov.inventori_name ?? "Bahan"}
+                    </strong>
+                    <small className="text-[var(--mut)] block text-xs">
+                      {mov.notes || "Tanpa catatan"} · oleh {mov.user_name}
+                    </small>
+                    <small className="text-[var(--mut)] text-[11px]">
+                      {new Date(mov.created_at).toLocaleString("id-ID")}
+                    </small>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <span
+                      className={`ob-tag !text-[11px] ${
+                        mov.type === "in" ? "ok" : ""
+                      }`}
+                    >
+                      {mov.type === "in"
+                        ? `+${mov.qty}`
+                        : mov.type === "out"
+                          ? `-${mov.qty}`
+                          : `=${mov.qty}`}{" "}
+                      {mov.unit ?? ""}
+                    </span>
+                    <small className="block text-[11px] text-[var(--mut)] tabular-nums mt-1">
+                      {mov.stock_before} → {mov.stock_after}
+                    </small>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
       </div>
 
-      {/* Modal Daftar Belanja Bahan */}
-      {shoppingModalOpen && (
+      {/* Modal Tambah Bahan Baku */}
+      {newMatOpen && (
         <div
           className="fixed inset-0 bg-black/60 grid place-items-center p-4 z-40"
           role="dialog"
           aria-modal="true"
-          aria-labelledby="daftar-belanja-title"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setShoppingModalOpen(false);
+            if (e.target === e.currentTarget && !submitting) setNewMatOpen(false);
           }}
         >
-          <div className="ob-card w-full max-w-[480px] space-y-3">
+          <div className="ob-card w-full max-w-[440px] space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h2 id="daftar-belanja-title" className="text-[24px] font-bold">
-                Daftar belanja bahan
-              </h2>
+              <h2 className="text-[22px] font-bold">Tambah Bahan Baku</h2>
               <button
                 type="button"
-                onClick={() => setShoppingModalOpen(false)}
-                className="ob-chip !min-h-[44px]"
+                onClick={() => setNewMatOpen(false)}
+                className="ob-chip !py-1 !px-3 text-xs"
               >
                 Tutup
               </button>
             </div>
 
-            {itemsToBuy.length === 0 ? (
-              <p className="text-[var(--mut)] m-0">
-                Semua stok bahan saat ini sudah penuh sesuai kapasitas.
-              </p>
-            ) : (
-              <div className="space-y-2 max-h-[48vh] overflow-y-auto">
-                {itemsToBuy.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-3 rounded-2xl border border-[var(--line)] flex items-center justify-between gap-2"
+            <form onSubmit={handleAddMaterial} className="grid gap-3">
+              <div>
+                <label className="block text-xs font-medium mb-1">Nama bahan</label>
+                <input
+                  required
+                  className="ob-input"
+                  value={matForm.name}
+                  onChange={(e) => setMatForm((f) => ({ ...f, name: e.target.value }))}
+                  placeholder="Contoh: Ragi instan"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-xs font-medium mb-1">Kategori</label>
+                  <select
+                    className="ob-input"
+                    value={matForm.category}
+                    onChange={(e) =>
+                      setMatForm((f) => ({
+                        ...f,
+                        category: e.target.value as "bahan_baku" | "kemasan" | "lainnya",
+                      }))
+                    }
                   >
-                    <div>
-                      <strong className="block">{item.name}</strong>
-                      <small className="text-[var(--mut)] tabular-nums">
-                        Tersisa {item.stock}/{item.capacity} {item.unit}
-                      </small>
-                    </div>
-                    <div className="text-right">
-                      <strong className="text-[var(--acc)] tabular-nums block">
-                        Beli {item.shortage} {item.unit}
-                      </strong>
-                      {item.isLow && (
-                        <span className="ob-tag !text-[11px] mt-0.5">
-                          Prioritas
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                    <option value="bahan_baku">Bahan Baku</option>
+                    <option value="kemasan">Kemasan</option>
+                    <option value="lainnya">Lainnya</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium mb-1">Satuan</label>
+                  <input
+                    required
+                    className="ob-input"
+                    value={matForm.unit}
+                    onChange={(e) => setMatForm((f) => ({ ...f, unit: e.target.value }))}
+                    placeholder="kg / liter / pcs"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <div>
+                  <label className="block text-xs font-medium mb-1">Stok awal</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    required
+                    className="ob-input"
+                    value={matForm.stock}
+                    onChange={(e) =>
+                      setMatForm((f) => ({ ...f, stock: e.target.value }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium mb-1">Kapasitas</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="1"
+                    required
+                    className="ob-input"
+                    value={matForm.capacity}
+                    onChange={(e) =>
+                      setMatForm((f) => ({ ...f, capacity: e.target.value }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium mb-1">Min. stok</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    required
+                    className="ob-input"
+                    value={matForm.min_stock}
+                    onChange={(e) =>
+                      setMatForm((f) => ({ ...f, min_stock: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <button type="submit" disabled={submitting} className="ob-btn">
+                {submitting ? "Menyimpan..." : "Simpan bahan baku"}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Pergerakan Stok */}
+      {moveTarget && (
+        <div
+          className="fixed inset-0 bg-black/60 grid place-items-center p-4 z-40"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !submitting) setMoveTarget(null);
+          }}
+        >
+          <div className="ob-card w-full max-w-[420px] space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[22px] font-bold">{moveTarget.name}</h2>
+              <button
+                type="button"
+                onClick={() => setMoveTarget(null)}
+                className="ob-chip !py-1 !px-3 text-xs"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <p className="text-xs text-[var(--mut)] m-0">
+              Stok saat ini: <strong>{moveTarget.stock} {moveTarget.unit}</strong>
+            </p>
+
+            <form onSubmit={handleRecordMovement} className="grid gap-3">
+              <div className="grid grid-cols-3 gap-1.5">
+                {(
+                  [
+                    { id: "in", label: "Stok Masuk" },
+                    { id: "out", label: "Pakai/Keluar" },
+                    { id: "adjustment", label: "Set Stok" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setMoveType(opt.id)}
+                    className={`ob-chip !py-2 text-xs ${moveType === opt.id ? "on" : ""}`}
+                  >
+                    {opt.label}
+                  </button>
                 ))}
               </div>
-            )}
 
-            <button
-              type="button"
-              disabled={itemsToBuy.length === 0}
-              onClick={handleCopyShoppingList}
-              className="ob-btn !min-h-[48px]"
-            >
-              Salin daftar belanja
-            </button>
+              <div>
+                <label className="block text-xs font-medium mb-1">
+                  Jumlah ({moveTarget.unit})
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  required
+                  className="ob-input"
+                  value={moveQty}
+                  onChange={(e) => setMoveQty(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium mb-1">Catatan</label>
+                <input
+                  className="ob-input"
+                  value={moveNotes}
+                  onChange={(e) => setMoveNotes(e.target.value)}
+                  placeholder="Contoh: Pembelian supplier / produksi pagi"
+                />
+              </div>
+
+              <button type="submit" disabled={submitting} className="ob-btn">
+                {submitting ? "Menyimpan..." : "Simpan pergerakan"}
+              </button>
+            </form>
           </div>
         </div>
       )}

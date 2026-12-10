@@ -7,13 +7,13 @@ import {
   formatRupiah,
   getOrderItemsSummary,
   getOrderScheduleLabel,
-  isSameLocalDate,
 } from "@/lib/format";
 import type { OrderRecord, OrderStatus } from "@/types/bakery";
 
 const COLUMNS: Array<{ status: OrderStatus; title: string }> = [
   { status: "received", title: "Diterima" },
   { status: "preparing", title: "Disiapkan" },
+  { status: "ready", title: "Siap" },
   { status: "done", title: "Selesai" },
 ];
 
@@ -27,7 +27,7 @@ function getTimeSlotRank(slot: string | null): number {
 function sortByNearestSlot(a: OrderRecord, b: OrderRecord): number {
   const rankDiff = getTimeSlotRank(a.time_slot) - getTimeSlotRank(b.time_slot);
   if (rankDiff !== 0) return rankDiff;
-  return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+  return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
 }
 
 function getCompactPaymentLabel(order: OrderRecord): string {
@@ -41,25 +41,33 @@ function getCompactPaymentLabel(order: OrderRecord): string {
 }
 
 export function TodayOrdersView() {
-  const { staffOrders, staffOrdersLoading, notifications, updateOrderStatus } =
-    useBakery();
+  const {
+    staffOrders,
+    staffOrdersLoading,
+    refreshStaffOrders,
+    updateOrderStatus,
+    verifyMidtransPayment,
+  } = useBakery();
   const [mobileTab, setMobileTab] = useState<OrderStatus>("received");
+  const [sourceFilter, setSourceFilter] = useState<"all" | "online" | "store">("all");
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
 
-  const today = new Date();
-  const todayOrders = staffOrders
-    .filter((order) => isSameLocalDate(order.created_at, today))
+  const filteredOrders = staffOrders
+    .filter((o) => o.status !== "cancelled")
+    .filter((o) => sourceFilter === "all" || o.source === sourceFilter)
     .sort(sortByNearestSlot);
 
-  const grouped: Record<OrderStatus, OrderRecord[]> = {
-    received: todayOrders.filter((o) => o.status === "received"),
-    preparing: todayOrders.filter((o) => o.status === "preparing"),
-    done: todayOrders.filter((o) => o.status === "done"),
+  const grouped: Record<"received" | "preparing" | "ready" | "done", OrderRecord[]> = {
+    received: filteredOrders.filter((o) => o.status === "received"),
+    preparing: filteredOrders.filter((o) => o.status === "preparing"),
+    ready: filteredOrders.filter((o) => o.status === "ready"),
+    done: filteredOrders.filter((o) => o.status === "done"),
   };
 
   if (staffOrdersLoading && staffOrders.length === 0) {
     return (
       <div className="ob-card">
-        <p className="text-[var(--mut)] m-0">Memuat daftar pesanan hari ini...</p>
+        <p className="text-[var(--mut)] m-0">Memuat daftar pesanan...</p>
       </div>
     );
   }
@@ -67,21 +75,55 @@ export function TodayOrdersView() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h1 className="text-[28px] font-bold">Pesanan hari ini</h1>
-        <div className="flex items-center gap-2 text-xs text-[var(--mut)] tabular-nums">
-          <span className="ob-tag">Diterima: {grouped.received.length}</span>
-          <span className="ob-tag">Disiapkan: {grouped.preparing.length}</span>
-          <span className="ob-tag ok">Selesai: {grouped.done.length}</span>
+        <div>
+          <h1 className="text-[28px] font-bold">Pesanan Masuk &amp; Antrean</h1>
+          <small className="text-[var(--mut)]">
+            Kelola pesanan online pelanggan maupun transaksi outlet secara langsung.
+          </small>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex gap-1 bg-[var(--line)] p-1 rounded-full">
+            {(
+              [
+                { id: "all", label: "Semua" },
+                { id: "online", label: "Online" },
+                { id: "store", label: "Kasir" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setSourceFilter(opt.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium border-0 cursor-pointer ${
+                  sourceFilter === opt.id
+                    ? "bg-[var(--ink)] text-[var(--bg)]"
+                    : "bg-transparent text-[var(--ink)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void refreshStaffOrders()}
+            className="ob-chip !py-2 !px-3.5 text-xs"
+          >
+            Muat ulang
+          </button>
         </div>
       </div>
 
       {/* Tab kolom khusus HP */}
       <div
-        className="grid grid-cols-3 gap-1.5 md:hidden"
+        className="grid grid-cols-4 gap-1.5 md:hidden"
         role="tablist"
         aria-label="Status pesanan"
       >
         {COLUMNS.map((col) => {
+          const key = col.status as keyof typeof grouped;
           const isActive = mobileTab === col.status;
           return (
             <button
@@ -94,16 +136,17 @@ export function TodayOrdersView() {
                 isActive ? "on" : ""
               }`}
             >
-              {col.title} ({grouped[col.status].length})
+              {col.title} ({grouped[key].length})
             </button>
           );
         })}
       </div>
 
-      {/* Papan 3 kolom (di HP hanya kolom tab aktif) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-start">
+      {/* Papan 4 kolom */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-start">
         {COLUMNS.map((col) => {
-          const list = grouped[col.status];
+          const key = col.status as keyof typeof grouped;
+          const list = grouped[key];
           const hiddenOnMobile = mobileTab !== col.status ? "hidden md:block" : "";
 
           return (
@@ -125,14 +168,10 @@ export function TodayOrdersView() {
                 <div className="grid gap-2.5">
                   {list.map((order) => {
                     const isDelivery = order.receive_method === "delivery";
-                    const isDeliveryWithWa =
-                      Boolean(order.whatsapp) && isDelivery;
-                    const waLog = isDeliveryWithWa
-                      ? notifications.find(
-                          (n) =>
-                            n.order_id === order.id && n.channel === "whatsapp"
-                        )
-                      : undefined;
+                    const isDeliveryWithWa = Boolean(order.whatsapp) && isDelivery;
+                    const canVerifyMidtrans =
+                      order.payment_status !== "paid" &&
+                      order.latest_payment?.gateway === "midtrans";
 
                     return (
                       <article
@@ -140,18 +179,17 @@ export function TodayOrdersView() {
                         className="p-3 rounded-2xl border border-[var(--line)] bg-[var(--card)] space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <strong className="text-[15px]">
+                          <div className="min-w-0">
+                            <span className="text-[11px] font-mono text-[var(--mut)] block">
+                              #{order.order_code} ·{" "}
+                              {order.source === "online" ? "Online" : "Kasir"}
+                            </span>
+                            <strong className="text-[15px] block truncate">
                               {order.customer_name}
                             </strong>
-                            {order.status === "received" && (
-                              <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--acc)] text-white">
-                                Baru
-                              </span>
-                            )}
                           </div>
                           <span
-                            className={`ob-tag !text-[11px] !px-2.5 !py-0.5 ${
+                            className={`ob-tag !text-[11px] !px-2.5 !py-0.5 shrink-0 ${
                               order.payment_status === "paid" ? "ok" : ""
                             }`}
                           >
@@ -184,22 +222,39 @@ export function TodayOrdersView() {
                           </p>
                         )}
 
-                        {waLog?.status === "failed" && (
-                          <p className="text-[11px] text-[#8a3f23] m-0">
-                            WA otomatis gagal, gunakan tombol Kirim WA manual.
-                          </p>
-                        )}
-
                         <div className="flex items-center gap-2 pt-1 flex-wrap">
                           {isDeliveryWithWa && (
                             <a
                               href={buildWhatsAppLink(order)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="ob-chip !min-h-[44px] !px-3.5 text-xs flex-1"
+                              className="ob-chip !min-h-[40px] !px-3 text-xs flex-1 no-underline"
                             >
                               Kirim WA
                             </a>
+                          )}
+
+                          {canVerifyMidtrans && (
+                            <button
+                              type="button"
+                              disabled={verifyingId === order.id}
+                              onClick={async () => {
+                                setVerifyingId(order.id);
+                                try {
+                                  await verifyMidtransPayment(
+                                    order.id,
+                                    order.latest_payment?.midtrans_order_id ?? undefined
+                                  );
+                                } finally {
+                                  setVerifyingId(null);
+                                }
+                              }}
+                              className="ob-chip !min-h-[40px] !px-3 text-xs flex-1"
+                            >
+                              {verifyingId === order.id
+                                ? "Cek..."
+                                : "Verifikasi Bayar"}
+                            </button>
                           )}
 
                           {order.status === "received" && (
@@ -208,7 +263,7 @@ export function TodayOrdersView() {
                               onClick={() =>
                                 void updateOrderStatus(order.id, "preparing")
                               }
-                              className="ob-chip on !min-h-[44px] !px-3.5 text-xs flex-1"
+                              className="ob-chip on !min-h-[40px] !px-3 text-xs flex-1"
                             >
                               Siapkan
                             </button>
@@ -217,12 +272,29 @@ export function TodayOrdersView() {
                           {order.status === "preparing" && (
                             <button
                               type="button"
-                              onClick={() =>
-                                void updateOrderStatus(order.id, "done")
-                              }
-                              className="ob-chip on !min-h-[44px] !px-3.5 text-xs flex-1"
+                              onClick={() => void updateOrderStatus(order.id, "ready")}
+                              className="ob-chip on !min-h-[40px] !px-3 text-xs flex-1"
                             >
-                              Tandai selesai
+                              Siap Diambil
+                            </button>
+                          )}
+
+                          {order.status === "ready" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void updateOrderStatus(order.id, "done", {
+                                  markPaid:
+                                    order.payment_status !== "paid" &&
+                                    order.payment_method === "Bayar di toko",
+                                })
+                              }
+                              className="ob-chip on !min-h-[40px] !px-3 text-xs flex-1"
+                            >
+                              {order.payment_status !== "paid" &&
+                              order.payment_method === "Bayar di toko"
+                                ? "Bayar & Selesai"
+                                : "Selesai"}
                             </button>
                           )}
                         </div>

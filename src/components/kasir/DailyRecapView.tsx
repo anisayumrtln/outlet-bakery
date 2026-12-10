@@ -12,7 +12,13 @@ import {
 const PAYMENT_BAR_METHODS = ["QRIS", "E-wallet", "Tunai"] as const;
 
 export function DailyRecapView() {
-  const { staffOrders, staffOrdersLoading, showToast } = useBakery();
+  const {
+    staffOrders,
+    staffOrdersLoading,
+    cashierTransactions,
+    refreshCashierTransactions,
+    showToast,
+  } = useBakery();
   const [searchQuery, setSearchQuery] = useState("");
   const [closeModalOpen, setCloseModalOpen] = useState(false);
 
@@ -45,7 +51,7 @@ export function DailyRecapView() {
   const filteredHistory = todayCompletedOrders.filter((order) => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return true;
-    const code = order.id.slice(0, 8).toLowerCase();
+    const code = (order.transaksi?.transaction_code ?? order.order_code).toLowerCase();
     const summary = getOrderItemsSummary(order).toLowerCase();
     const method = order.payment_method.toLowerCase();
     const customer = order.customer_name.toLowerCase();
@@ -68,14 +74,28 @@ export function DailyRecapView() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h1 className="text-[28px] font-bold">Rekap harian</h1>
-        <button
-          type="button"
-          onClick={() => setCloseModalOpen(true)}
-          className="ob-chip on !min-h-[44px] !px-5"
-        >
-          Tutup kasir
-        </button>
+        <div>
+          <h1 className="text-[28px] font-bold">Rekap harian &amp; Riwayat Transaksi</h1>
+          <small className="text-[var(--mut)]">
+            {cashierTransactions.length} transaksi tercatat di database
+          </small>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void refreshCashierTransactions()}
+            className="ob-chip !min-h-[44px] !px-4"
+          >
+            Muat ulang
+          </button>
+          <button
+            type="button"
+            onClick={() => setCloseModalOpen(true)}
+            className="ob-chip on !min-h-[44px] !px-5"
+          >
+            Tutup kasir
+          </button>
+        </div>
       </div>
 
       {/* Baris Kartu Ringkasan */}
@@ -176,7 +196,7 @@ export function DailyRecapView() {
                       className="border-b border-[var(--line)]/70 last:border-b-0"
                     >
                       <td className="py-2.5 px-2 font-mono font-semibold whitespace-nowrap">
-                        #{order.id.slice(0, 8).toUpperCase()}
+                        #{order.transaksi?.transaction_code ?? order.order_code}
                       </td>
                       <td className="py-2.5 px-2 tabular-nums whitespace-nowrap text-[var(--mut)]">
                         {timeText}

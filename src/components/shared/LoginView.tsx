@@ -4,8 +4,33 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useBakery } from "@/context/BakeryContext";
-import { DEMO_ACCOUNTS } from "@/lib/auth/demoAuth";
-import type { StaffRole } from "@/types/bakery";
+import type { UserRole } from "@/types/bakery";
+
+const ROLE_OPTIONS: Array<{
+  role: UserRole;
+  label: string;
+  hint: string;
+  placeholderEmail: string;
+}> = [
+  {
+    role: "customer",
+    label: "Pelanggan",
+    hint: "Masuk untuk memesan roti & melacak riwayat pesanan Anda.",
+    placeholderEmail: "pelanggan@outletbakery.id",
+  },
+  {
+    role: "cashier",
+    label: "Kasir",
+    hint: "Portal POS outlet, proses pesanan masuk & pembayaran.",
+    placeholderEmail: "kasir@outletbakery.id",
+  },
+  {
+    role: "owner",
+    label: "Pemilik",
+    hint: "Dashboard analitik penjualan, stok, produk, karyawan & laporan.",
+    placeholderEmail: "pemilik@outletbakery.id",
+  },
+];
 
 export function LoginView() {
   const router = useRouter();
@@ -16,19 +41,27 @@ export function LoginView() {
   const nextPath = searchParams.get("next");
   const errorParam = searchParams.get("error");
 
-  const defaultEmail =
-    roleParam === "owner" ? "pemilik@outletbakery.id" : "kasir@outletbakery.id";
+  const initialRole: UserRole =
+    roleParam === "owner"
+      ? "owner"
+      : roleParam === "cashier"
+        ? "cashier"
+        : "customer";
 
-  const [email, setEmail] = useState(defaultEmail);
+  const [selectedRole, setSelectedRole] = useState<UserRole>(initialRole);
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(
     errorParam === "akses_ditolak"
-      ? "Akun Anda tidak memiliki izin untuk halaman tersebut. Silakan masuk dengan akun yang sesuai."
+      ? "Akun Anda tidak memiliki izin untuk halaman tersebut. Silakan masuk dengan peran yang sesuai."
       : null
   );
 
-  const resolveDestination = (role: StaffRole) => {
+  const activeRoleMeta =
+    ROLE_OPTIONS.find((r) => r.role === selectedRole) ?? ROLE_OPTIONS[0];
+
+  const resolveDestination = (role: UserRole) => {
     if (nextPath && nextPath.startsWith("/")) {
       const targetNeedsOwner =
         nextPath === "/pemilik" || nextPath.startsWith("/pemilik/");
@@ -36,12 +69,15 @@ export function LoginView() {
         nextPath === "/kasir" || nextPath.startsWith("/kasir/");
       if (
         (targetNeedsOwner && role === "owner") ||
-        (targetNeedsCashier && role === "cashier")
+        (targetNeedsCashier && role === "cashier") ||
+        (!targetNeedsOwner && !targetNeedsCashier && role === "customer")
       ) {
         return nextPath;
       }
     }
-    return role === "owner" ? "/pemilik" : "/kasir";
+    if (role === "owner") return "/pemilik";
+    if (role === "cashier") return "/kasir";
+    return "/";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -50,7 +86,7 @@ export function LoginView() {
     setSubmitting(true);
 
     try {
-      const result = await login(email, password);
+      const result = await login(email, password, selectedRole);
       if (!result.ok || !result.role) {
         setError(result.message ?? "Gagal masuk.");
         return;
@@ -70,32 +106,78 @@ export function LoginView() {
     router.refresh();
   };
 
+  const handleQuickFill = (role: UserRole) => {
+    setSelectedRole(role);
+    setError(null);
+    if (role === "customer") {
+      setEmail("pelanggan@outletbakery.id");
+      setPassword("pelanggan123");
+    } else if (role === "cashier") {
+      setEmail("kasir@outletbakery.id");
+      setPassword("kasir123");
+    } else {
+      setEmail("pemilik@outletbakery.id");
+      setPassword("pemilik123");
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center p-5">
       <section
-        className="ob-card w-full max-w-[440px]"
+        className="ob-card w-full max-w-[460px]"
         aria-labelledby="login-heading"
       >
-        <div className="mb-3">
+        <div className="mb-3 flex items-center justify-between gap-2">
           <Link
             href="/"
             className="font-display text-[26px] font-bold text-[var(--ink)] no-underline"
           >
             Outlet Bakery
           </Link>
+          <Link href="/" className="text-xs text-[var(--mut)] hover:text-[var(--ink)]">
+            ← Beranda
+          </Link>
         </div>
 
         <h1 id="login-heading" className="text-[30px] font-bold">
-          Login staf
+          Masuk ke Akun
         </h1>
-        <p className="text-[var(--mut)] mt-1 mb-4">
-          Masuk sebagai <strong>Kasir</strong> atau <strong>Pemilik Outlet</strong>.
-        </p>
+        <p className="text-[var(--mut)] mt-1 mb-4 text-sm">{activeRoleMeta.hint}</p>
+
+        {/* Pilihan Portal Peran */}
+        <div
+          className="grid grid-cols-3 gap-1.5 bg-[var(--line)] p-1 rounded-2xl mb-4"
+          role="tablist"
+          aria-label="Pilih peran login"
+        >
+          {ROLE_OPTIONS.map((opt) => {
+            const active = selectedRole === opt.role;
+            return (
+              <button
+                key={opt.role}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setSelectedRole(opt.role);
+                  setError(null);
+                }}
+                className={`min-h-[40px] rounded-xl text-xs font-semibold cursor-pointer border-0 transition-colors ${
+                  active
+                    ? "bg-[var(--ink)] text-[var(--bg)]"
+                    : "bg-transparent text-[var(--ink)]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
 
         {auth && (
           <div className="bg-[var(--soft)] rounded-[14px] p-3.5 mb-4 text-[13px] flex items-center justify-between gap-2 flex-wrap">
             <span>
-              Sedang masuk sebagai <strong>{auth.displayName}</strong>
+              Sedang masuk sebagai <strong>{auth.displayName}</strong> ({auth.roleLabel})
             </span>
             <button
               type="button"
@@ -119,7 +201,7 @@ export function LoginView() {
               className="ob-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="kasir@outletbakery.id"
+              placeholder={activeRoleMeta.placeholderEmail}
               autoComplete="email"
             />
           </div>
@@ -149,29 +231,48 @@ export function LoginView() {
             </p>
           )}
 
-          <button type="submit" disabled={submitting} className="ob-btn !mt-1">
-            {submitting ? "Memeriksa akun..." : "Masuk"}
+          <button type="submit" disabled={submitting} className="ob-btn">
+            {submitting ? "Memverifikasi..." : `Masuk sebagai ${activeRoleMeta.label}`}
           </button>
         </form>
 
-        {/* Akun demo sementara berbasis cookie — akan diganti Supabase Auth di tahap berikutnya */}
-        <div className="bg-[var(--soft)] rounded-[16px] p-4 mt-4 text-[13px]">
-          <strong className="block mb-1.5">Akun demo sementara</strong>
-          <ul className="m-0 pl-4 space-y-1 text-[var(--ink)]">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <li key={acc.email}>
-                <strong>{acc.displayName}:</strong> <code>{acc.email}</code> /{" "}
-                <code>{acc.password}</code>
-              </li>
-            ))}
-          </ul>
-        </div>
+        {selectedRole === "customer" && (
+          <p className="text-center text-xs text-[var(--mut)] mt-3 mb-0">
+            Belum punya akun pelanggan?{" "}
+            <Link href="/register" className="text-[var(--acc)] font-semibold underline">
+              Daftar sekarang
+            </Link>
+          </p>
+        )}
 
-        <p className="text-center mt-4 mb-0 text-[13px]">
-          <Link href="/" className="text-[var(--acc)] underline">
-            Kembali ke beranda pelanggan
-          </Link>
-        </p>
+        <div className="mt-4 pt-3 border-t border-[var(--line)]">
+          <small className="block text-[var(--mut)] mb-2 text-xs">
+            Isi cepat akun bawaan MySQL (Seeder):
+          </small>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => handleQuickFill("customer")}
+              className="ob-chip !py-1.5 !px-3 text-xs"
+            >
+              Pelanggan
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickFill("cashier")}
+              className="ob-chip !py-1.5 !px-3 text-xs"
+            >
+              Kasir
+            </button>
+            <button
+              type="button"
+              onClick={() => handleQuickFill("owner")}
+              className="ob-chip !py-1.5 !px-3 text-xs"
+            >
+              Pemilik
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   );

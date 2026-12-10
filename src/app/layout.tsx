@@ -28,8 +28,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${cormorant.variable} ${poppins.variable}`}>
-      <body className="min-h-screen flex flex-col">
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={`${cormorant.variable} ${poppins.variable}`}
+    >
+      <body suppressHydrationWarning className="min-h-screen flex flex-col">
         <BakeryProvider>
           {children}
           <Toast />

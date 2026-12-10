@@ -7,18 +7,11 @@ import { useBakery } from "@/context/BakeryContext";
 
 const OWNER_NAV = [
   { href: "/pemilik", label: "Ringkasan", shortLabel: "Ringkasan", icon: "◫" },
-  {
-    href: "/pemilik/stok",
-    label: "Stok & Produksi",
-    shortLabel: "Stok",
-    icon: "☰",
-  },
-  {
-    href: "/pemilik/kanal",
-    label: "Kanal Online",
-    shortLabel: "Kanal",
-    icon: "↗",
-  },
+  { href: "/pemilik/produk", label: "Produk", shortLabel: "Produk", icon: "🥐" },
+  { href: "/pemilik/stok", label: "Bahan Baku", shortLabel: "Bahan", icon: "☰" },
+  { href: "/pemilik/transaksi", label: "Transaksi", shortLabel: "Transaksi", icon: "▤" },
+  { href: "/pemilik/karyawan", label: "Karyawan Kasir", shortLabel: "Kasir", icon: "☺" },
+  { href: "/pemilik/kanal", label: "Kanal Online", shortLabel: "Kanal", icon: "↗" },
 ];
 
 export function OwnerShell({ children }: { children: React.ReactNode }) {
@@ -28,7 +21,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
 
   const handleLogout = async () => {
     await logout();
-    router.push("/login");
+    router.push("/login?role=owner");
     router.refresh();
   };
 
@@ -43,7 +36,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
           <small className="text-[var(--mut)] text-[11px] flex items-center gap-1.5 mt-0.5">
             <span>{auth?.displayName ?? "Pemilik Outlet"}</span>
             <span>·</span>
-            <span className="text-[var(--ok)] font-medium">● Data real-time</span>
+            <span className="text-[var(--ok)] font-medium">● MySQL API</span>
           </small>
         </div>
         <button
@@ -56,7 +49,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Sidebar kiri untuk Laptop & Tablet */}
-      <aside className="hidden md:flex md:w-[232px] shrink-0 bg-[var(--card)] border-r border-[var(--line)] p-4 flex-col justify-between gap-4 md:sticky md:top-0 md:h-screen">
+      <aside className="hidden md:flex md:w-[238px] shrink-0 bg-[var(--card)] border-r border-[var(--line)] p-4 flex-col justify-between gap-4 md:sticky md:top-0 md:h-screen">
         <div className="space-y-4">
           <div className="pb-3.5 border-b border-[var(--line)]">
             <Link
@@ -74,18 +67,18 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
               </small>
             )}
             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--ok)] mt-2">
-              <span aria-hidden="true">●</span> Data real-time
+              <span aria-hidden="true">●</span> Terhubung MySQL API
             </span>
           </div>
 
-          <nav aria-label="Menu pemilik outlet" className="grid gap-1.5">
+          <nav aria-label="Menu pemilik outlet" className="grid gap-1">
             {OWNER_NAV.map((item) => {
               const isActive = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`min-h-[44px] px-3.5 py-2.5 rounded-xl text-[13px] font-medium no-underline flex items-center gap-2.5 ${
+                  className={`min-h-[42px] px-3.5 py-2 rounded-xl text-[13px] font-medium no-underline flex items-center gap-2.5 ${
                     isActive
                       ? "bg-[var(--ink)] text-[var(--bg)]"
                       : "text-[var(--ink)] hover:bg-[var(--line)]/60"
@@ -118,7 +111,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
       {/* Tab Bar bawah untuk HP */}
       <nav
         aria-label="Navigasi bawah pemilik"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)] border-t border-[var(--line)] px-2 py-1.5 grid grid-cols-3 gap-1 pb-[calc(6px+env(safe-area-inset-bottom,0px))]"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)] border-t border-[var(--line)] px-1.5 py-1.5 grid grid-cols-6 gap-1 pb-[calc(6px+env(safe-area-inset-bottom,0px))]"
       >
         {OWNER_NAV.map((item) => {
           const isActive = pathname === item.href;
@@ -126,14 +119,14 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`min-h-[44px] rounded-xl text-xs font-medium no-underline flex items-center justify-center gap-1.5 ${
+              className={`min-h-[44px] rounded-xl text-[11px] font-medium no-underline flex flex-col items-center justify-center gap-0.5 ${
                 isActive
                   ? "bg-[var(--ink)] text-[var(--bg)]"
                   : "text-[var(--ink)]"
               }`}
             >
               <span aria-hidden="true">{item.icon}</span>
-              <span>{item.shortLabel}</span>
+              <span className="truncate max-w-full px-0.5">{item.shortLabel}</span>
             </Link>
           );
         })}

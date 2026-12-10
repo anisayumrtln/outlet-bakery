@@ -5,14 +5,10 @@ import { PaymentModal } from "@/components/kasir/PaymentModal";
 import { ProductThumbnail } from "@/components/shared/ProductThumbnail";
 import { useBakery } from "@/context/BakeryContext";
 import { formatRupiah } from "@/lib/format";
-import type { ProductCategory } from "@/types/bakery";
-
-type FilterCategory = "Semua" | ProductCategory;
-
-const CATEGORIES: FilterCategory[] = ["Semua", "Roti", "Pastry", "Minuman"];
 
 export function PosView() {
   const {
+    categories,
     products,
     productsLoading,
     posCart,
@@ -26,8 +22,10 @@ export function PosView() {
   } = useBakery();
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<FilterCategory>("Semua");
+  const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+
+  const categoryNames = ["Semua", ...categories.map((c) => c.name)];
 
   const filteredProducts = products.filter((product) => {
     const matchesCategory =
@@ -63,7 +61,7 @@ export function PosView() {
           role="group"
           aria-label="Filter kategori"
         >
-          {CATEGORIES.map((category) => (
+          {categoryNames.map((category) => (
             <button
               key={category}
               type="button"

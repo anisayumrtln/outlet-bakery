@@ -18,6 +18,9 @@ const DELIVERY_METHODS: Array<{ value: OrderReceiveMethod; label: string }> = [
 ];
 
 const TIME_SLOTS: PickupTimeSlot[] = [
+  "09.00-11.00",
+  "11.00-13.00",
+  "13.00-15.00",
   "15.00-16.00",
   "16.00-17.00",
   "17.00-18.00",
@@ -91,6 +94,7 @@ export function OnlineOrderView() {
     setOnlineQty,
     updateOnlineDraft,
     submitOnlineOrder,
+    verifyMidtransPayment,
     resetOnlineFlow,
     showToast,
   } = useBakery();
@@ -123,9 +127,7 @@ export function OnlineOrderView() {
     refreshMyOrders,
   ]);
 
-  const bakeryItems = products.filter(
-    (product) => product.is_published && product.category !== "Minuman"
-  );
+  const bakeryItems = products.filter((product) => product.is_published);
 
   const total = bakeryItems.reduce(
     (sum, product) => sum + product.price * (onlineDraft.quantities[product.id] ?? 0),
@@ -251,12 +253,27 @@ export function OnlineOrderView() {
               </p>
             )}
 
+            {liveOrder?.order_code && (
+              <small className="text-[var(--mut)] block mt-2">
+                Kode pesanan: <strong className="font-mono">{liveOrder.order_code}</strong>
+              </small>
+            )}
+
             <button
               type="button"
-              onClick={() => void refreshMyOrders()}
+              onClick={() => {
+                if (liveOrder) {
+                  void verifyMidtransPayment(
+                    liveOrder.id,
+                    lastMidtransPayment?.midtransOrderId
+                  );
+                } else {
+                  void refreshMyOrders();
+                }
+              }}
               className="ob-chip mt-3 text-xs"
             >
-              Cek status pembayaran
+              Verifikasi status pembayaran
             </button>
           </div>
         )}
@@ -327,7 +344,13 @@ export function OnlineOrderView() {
 
         <p className="text-[var(--mut)] mb-2">Metode pembayaran</p>
         <div className="grid gap-2.5" role="radiogroup" aria-label="Metode pembayaran">
-          {PAYMENT_OPTIONS.map((opt) => {
+          {PAYMENT_OPTIONS.filter(
+            (opt) =>
+              !(
+                onlineDraft.receiveMethod === "delivery" &&
+                opt.value === "Bayar di toko"
+              )
+          ).map((opt) => {
             const isSelected = onlineDraft.paymentMethod === opt.value;
             return (
               <button
@@ -477,7 +500,15 @@ export function OnlineOrderView() {
               <button
                 key={method.value}
                 type="button"
-                onClick={() => updateOnlineDraft({ receiveMethod: method.value })}
+                onClick={() =>
+                  updateOnlineDraft({
+                    receiveMethod: method.value,
+                    ...(method.value === "delivery" &&
+                    onlineDraft.paymentMethod === "Bayar di toko"
+                      ? { paymentMethod: "QRIS" }
+                      : {}),
+                  })
+                }
                 className={`ob-chip w-full py-2.5 ${onlineDraft.receiveMethod === method.value ? "on" : ""
                   }`}
               >

@@ -1,53 +1,50 @@
 import { NextResponse } from "next/server";
+import { ApiError, apiFetch } from "@/lib/api/laravelClient";
 import {
-  authenticateDemoAccount,
-  DEMO_SESSION_COOKIE_NAME,
-  serializeDemoSession,
-} from "@/lib/auth/demoAuth";
+  buildAuthSession,
+  serializeSession,
+  SESSION_COOKIE_NAME,
+  type LaravelUserPayload,
+} from "@/lib/auth/sessionCookie";
 
-/**
- * Route login sementara berbasis cookie untuk akun demo kasir & pemilik.
- * TODO: Ganti sepenuhnya dengan Supabase Auth saat tahap produksi.
- */
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {
       email?: string;
       password?: string;
+      expected_role?: string;
     };
 
-    const email = body.email ?? "";
-    const password = body.password ?? "";
-
-    const demoSession = authenticateDemoAccount(email, password);
-    if (!demoSession) {
-      return NextResponse.json(
-        { ok: false, message: "Email atau kata sandi salah." },
-        { status: 401 }
-      );
-    }
-
-    const response = NextResponse.json({
-      ok: true,
-      session: demoSession,
+    const result = await apiFetch<{
+      token: string;
+      user: LaravelUserPayload;
+    }>("/api/v1/auth/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: body.email ?? "",
+        password: body.password ?? "",
+        ...(body.expected_role ? { expected_role: body.expected_role } : {}),
+      }),
     });
 
-    response.cookies.set(
-      DEMO_SESSION_COOKIE_NAME,
-      serializeDemoSession(demoSession),
-      {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24, // 24 jam
-      }
-    );
+    const session = buildAuthSession(result.user, result.token);
+    const response = NextResponse.json({ ok: true, session });
+
+    response.cookies.set(SESSION_COOKIE_NAME, serializeSession(session), {
+      httpOnly: false,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
 
     return response;
-  } catch {
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     return NextResponse.json(
-      { ok: false, message: "Permintaan login tidak valid." },
-      { status: 400 }
+      { error: "Tidak dapat terhubung ke server backend Laravel." },
+      { status: 502 }
     );
   }
 }

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { OwnerShell } from "@/components/pemilik/OwnerShell";
 
 export default function PemilikLayout({
@@ -5,5 +6,9 @@ export default function PemilikLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <OwnerShell>{children}</OwnerShell>;
+  return (
+    <Suspense fallback={<div className="min-h-screen" />}>
+      <OwnerShell>{children}</OwnerShell>
+    </Suspense>
+  );
 }

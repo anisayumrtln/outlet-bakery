@@ -65,14 +65,19 @@ export function getOrderPaymentBadgeLabel(order: OrderRecord): string {
   if (order.payment_status === "paid") {
     return `Lunas (${order.payment_method})`;
   }
+  if (order.payment_status === "failed" || order.payment_status === "expired") {
+    return `Pembayaran ${order.payment_status} (${order.payment_method})`;
+  }
   return order.payment_method === "Bayar di toko"
     ? "Bayar di toko · Menunggu pembayaran"
     : `Menunggu pembayaran (${order.payment_method})`;
 }
 
 export function getOrderStatusLabel(status: OrderRecord["status"]): string {
-  if (status === "done") return "Siap diambil / selesai";
+  if (status === "done") return "Selesai";
+  if (status === "ready") return "Siap diambil / diantar";
   if (status === "preparing") return "Sedang disiapkan";
+  if (status === "cancelled") return "Dibatalkan";
   return "Diterima";
 }
 

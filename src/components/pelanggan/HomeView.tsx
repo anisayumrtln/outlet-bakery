@@ -7,7 +7,6 @@ import { ProductThumbnail } from "@/components/shared/ProductThumbnail";
 import { RevealSection } from "@/components/pelanggan/RevealSection";
 import { OUTLET_CONFIG } from "@/config/outlet";
 import { useBakery } from "@/context/BakeryContext";
-import { FALLBACK_PRODUCTS } from "@/lib/fallbackData";
 import { formatRupiah, getStockStatus } from "@/lib/format";
 import { getProductVisual } from "@/lib/productVisual";
 
@@ -15,11 +14,8 @@ export function HomeView() {
   const router = useRouter();
   const { products, productsLoading, addOnlineStarterItem } = useBakery();
 
-  const sourceProducts =
-    products.length > 0 ? products : productsLoading ? [] : FALLBACK_PRODUCTS;
-
-  const favoriteProducts = sourceProducts
-    .filter((product) => product.is_published && product.category !== "Minuman")
+  const favoriteProducts = products
+    .filter((product) => product.is_published)
     .slice(0, 6);
 
   const handleOrderProduct = (productId: string) => {
@@ -156,21 +152,32 @@ export function HomeView() {
                       </div>
 
                       <div className="mt-3.5 px-1">
-                        <h3 className="text-[24px] font-bold leading-snug">
-                          {product.name}
-                        </h3>
+                        <Link
+                          href={`/menu/${product.id}`}
+                          className="text-[var(--ink)] no-underline hover:underline"
+                        >
+                          <h3 className="text-[24px] font-bold leading-snug">
+                            {product.name}
+                          </h3>
+                        </Link>
                         <p className="text-[var(--acc)] font-semibold text-base mt-1 mb-0">
                           {formatRupiah(product.price)}
                         </p>
                       </div>
                     </div>
 
-                    <div className="px-1 pb-1">
+                    <div className="px-1 pb-1 flex gap-2">
+                      <Link
+                        href={`/menu/${product.id}`}
+                        className="ob-chip !py-2.5 !px-3.5 text-xs no-underline"
+                      >
+                        Detail
+                      </Link>
                       <button
                         type="button"
                         disabled={stockInfo.isOutOfStock}
                         onClick={() => handleOrderProduct(product.id)}
-                        className="ob-btn !mt-1 !py-3 text-sm"
+                        className="ob-btn !mt-0 !py-2.5 text-sm flex-1"
                       >
                         {stockInfo.isOutOfStock ? "Stok habis" : "+ Pesan"}
                       </button>
@@ -233,63 +240,6 @@ export function HomeView() {
             <p className="text-[15px] leading-relaxed text-[var(--ink)] m-0 max-w-[560px]">
               {OUTLET_CONFIG.atmosphereStory}
             </p>
-          </div>
-        </section>
-      </RevealSection>
-
-      {/* 5. INFO OUTLET */}
-      <RevealSection>
-        <section aria-labelledby="info-outlet-heading" className="pb-4">
-          <div className="mb-6">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--acc)]">
-              Kunjungi atau hubungi kami
-            </span>
-            <h2
-              id="info-outlet-heading"
-              className="text-[36px] sm:text-[42px] font-bold leading-tight mt-1"
-            >
-              Info Outlet
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="ob-card">
-              <small className="text-[var(--mut)] block mb-1">Alamat</small>
-              <strong className="text-[15px] leading-snug block">
-                {OUTLET_CONFIG.address}
-              </strong>
-            </div>
-
-            <div className="ob-card">
-              <small className="text-[var(--mut)] block mb-1">Jam buka</small>
-              <strong className="text-[15px] leading-snug block">
-                {OUTLET_CONFIG.openingHours}
-              </strong>
-            </div>
-
-            <div className="ob-card">
-              <small className="text-[var(--mut)] block mb-1">WhatsApp</small>
-              <a
-                href={`https://wa.me/${OUTLET_CONFIG.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[15px] font-semibold text-[var(--acc)] underline"
-              >
-                {OUTLET_CONFIG.whatsappDisplay}
-              </a>
-            </div>
-
-            <div className="ob-card">
-              <small className="text-[var(--mut)] block mb-1">Instagram</small>
-              <a
-                href={OUTLET_CONFIG.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[15px] font-semibold text-[var(--acc)] underline"
-              >
-                {OUTLET_CONFIG.instagramHandle}
-              </a>
-            </div>
           </div>
         </section>
       </RevealSection>

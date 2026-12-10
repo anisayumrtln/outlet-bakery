@@ -6,7 +6,6 @@ import {
   useBakery,
 } from "@/context/BakeryContext";
 import { formatRupiah } from "@/lib/format";
-import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { PaymentMethod, PosReceipt } from "@/types/bakery";
 
 interface PaymentModalProps {
@@ -19,14 +18,13 @@ const QUICK_CASH_AMOUNTS = [20000, 50000, 100000];
 
 export function PaymentModal({ open, onClose }: PaymentModalProps) {
   const {
-    supabaseConfigured,
     posCartItems,
     posCartTotal,
     staffOrders,
     refreshStaffOrders,
     completeCashPosPayment,
     createDigitalPosPayment,
-    confirmLocalDigitalPayment,
+    verifyMidtransPayment,
     showToast,
   } = useBakery();
 
@@ -44,38 +42,16 @@ export function PaymentModal({ open, onClose }: PaymentModalProps) {
     : undefined;
   const isWebhookPaid = matchedStaffOrder?.payment_status === "paid";
 
-  // Pantau status lunas otomatis via Supabase Realtime saat webhook masuk
+  // Polling status pembayaran dari backend Laravel selama menunggu pembayaran digital
   useEffect(() => {
     if (!open || !pendingOrderId || paidReceipt) return;
 
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
+    const interval = setInterval(() => {
+      void refreshStaffOrders();
+    }, 4000);
 
-    const channel = supabase
-      .channel(`pos-payment-${pendingOrderId}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "UPDATE",
-          schema: "public",
-          table: "orders",
-          filter: `id=eq.${pendingOrderId}`,
-        },
-        (payload) => {
-          const next = payload.new as { payment_status?: string };
-          if (next.payment_status === "paid" && pendingDigital) {
-            setPaidReceipt(pendingDigital.receipt);
-            setPendingDigital(null);
-            showToast("Pembayaran Lunas diterima!");
-          }
-        }
-      )
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [open, paidReceipt, pendingDigital, pendingOrderId, showToast]);
+    return () => clearInterval(interval);
+  }, [open, paidReceipt, pendingOrderId, refreshStaffOrders]);
 
   const effectiveReceipt =
     paidReceipt ??
@@ -128,15 +104,19 @@ export function PaymentModal({ open, onClose }: PaymentModalProps) {
   const handleCheckDigitalStatus = async () => {
     if (!pendingDigital) return;
 
-    if (!supabaseConfigured) {
-      confirmLocalDigitalPayment(pendingDigital.receipt.orderId);
-      setPaidReceipt(pendingDigital.receipt);
-      setPendingDigital(null);
-      return;
+    setSubmitting(true);
+    try {
+      const updated = await verifyMidtransPayment(
+        pendingDigital.receipt.orderId,
+        pendingDigital.midtrans.midtransOrderId
+      );
+      if (updated?.payment_status === "paid") {
+        setPaidReceipt(pendingDigital.receipt);
+        setPendingDigital(null);
+      }
+    } finally {
+      setSubmitting(false);
     }
-
-    await refreshStaffOrders();
-    showToast("Status pembayaran diperiksa");
   };
 
   const handleClose = () => {
@@ -329,10 +309,11 @@ export function PaymentModal({ open, onClose }: PaymentModalProps) {
 
             <button
               type="button"
+              disabled={submitting}
               onClick={() => void handleCheckDigitalStatus()}
               className="ob-btn !min-h-[48px]"
             >
-              Cek status pembayaran
+              {submitting ? "Memverifikasi ke Midtrans..." : "Verifikasi status pembayaran"}
             </button>
             <button
               type="button"
