@@ -81,7 +81,7 @@ export function getProductVisual(
   const matched = NAME_VISUALS.find((entry) => lower.includes(entry.keyword));
   if (matched) return matched.visual;
 
-  if (product.category === "Pastry") {
+  if (product.category.toLowerCase().includes("pastry")) {
     return {
       emoji: "🥐",
       bgColor: "#e9c9a0",
@@ -93,6 +93,13 @@ export function getProductVisual(
       emoji: "🧋",
       bgColor: "#d9e4d4",
       localImage: "/images/hero.jpg",
+    };
+  }
+  if (product.category.toLowerCase().includes("manis")) {
+    return {
+      emoji: "🍫",
+      bgColor: "#e6cdb5",
+      localImage: "/images/roti-cokelat.jpg",
     };
   }
   return {

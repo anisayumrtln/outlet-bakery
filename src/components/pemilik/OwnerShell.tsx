@@ -26,9 +26,9 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-[var(--bg)]">
+    <div className="bakery-theme min-h-screen flex flex-col md:flex-row bg-[var(--bakery-cream)]">
       {/* Header ringkas di HP */}
-      <header className="md:hidden sticky top-0 z-20 bg-[var(--card)] border-b border-[var(--line)] px-4 py-2.5 flex items-center justify-between gap-2">
+      <header className="md:hidden sticky top-0 z-20 bg-[var(--bakery-surface)] border-b-2 border-[var(--bakery-ink)] px-4 py-2.5 flex items-center justify-between gap-2">
         <div>
           <strong className="font-display text-xl font-bold block leading-none">
             Outlet Bakery
@@ -49,7 +49,7 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Sidebar kiri untuk Laptop & Tablet */}
-      <aside className="hidden md:flex md:w-[238px] shrink-0 bg-[var(--card)] border-r border-[var(--line)] p-4 flex-col justify-between gap-4 md:sticky md:top-0 md:h-screen">
+      <aside className="hidden md:flex md:w-[238px] shrink-0 bg-[var(--bakery-surface)] border-r-2 border-[var(--bakery-ink)] p-4 flex-col justify-between gap-4 md:sticky md:top-0 md:h-screen">
         <div className="space-y-4">
           <div className="pb-3.5 border-b border-[var(--line)]">
             <Link
@@ -78,10 +78,10 @@ export function OwnerShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`min-h-[42px] px-3.5 py-2 rounded-xl text-[13px] font-medium no-underline flex items-center gap-2.5 ${
+                  className={`min-h-[42px] px-3.5 py-2 rounded-xl text-[13px] font-semibold no-underline flex items-center gap-2.5 border-2 ${
                     isActive
-                      ? "bg-[var(--ink)] text-[var(--bg)]"
-                      : "text-[var(--ink)] hover:bg-[var(--line)]/60"
+                      ? "bg-[var(--bakery-primary)] text-[var(--bakery-primary-ink)] border-[var(--bakery-ink)] shadow-[2px_2px_0px_var(--bakery-ink)]"
+                      : "text-[var(--bakery-ink)] border-transparent hover:bg-[var(--bakery-cream-soft)]"
                   }`}
                 >
                   <span aria-hidden="true" className="text-sm opacity-80">

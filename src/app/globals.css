@@ -1,45 +1,18 @@
 @import "tailwindcss";
+@import "../styles/tokens.css";
 
 :root {
-  --bg: #f1ede6;
-  --card: #ffffff;
-  --ink: #1d2a1f;
-  --mut: #6b6a62;
-  --acc: #9a5a28;
-  --soft: #f6e6c8;
-  --line: #e3dcd0;
-  --ok: #2f7d46;
-  --okbg: #e4f0e1;
-  --warn: #f4dcc6;
+  --bg: #faf5ec;
+  --card: #fffdf9;
+  --ink: #1a261e;
+  --mut: #515e56;
+  --acc: #b5632e;
+  --soft: #f6dec8;
+  --line: #dfd5c5;
+  --ok: #1f5c45;
+  --okbg: #dff0e5;
+  --warn: #fce2d2;
   --bar: #e8c9a0;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #171a16;
-    --card: #232720;
-    --ink: #f1ece2;
-    --mut: #a9a699;
-    --acc: #d9a066;
-    --soft: #3a3223;
-    --line: #394035;
-    --okbg: #22382a;
-    --warn: #47331f;
-    --bar: #6b5238;
-  }
-}
-
-:root[data-theme="dark"] {
-  --bg: #171a16;
-  --card: #232720;
-  --ink: #f1ece2;
-  --mut: #a9a699;
-  --acc: #d9a066;
-  --soft: #3a3223;
-  --line: #394035;
-  --okbg: #22382a;
-  --warn: #47331f;
-  --bar: #6b5238;
 }
 
 @layer base {
@@ -77,47 +50,54 @@
 }
 
 .ob-card {
-  background: var(--card);
+  background: var(--bakery-surface);
+  color: var(--bakery-ink);
   border-radius: 20px;
   padding: 18px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--bakery-ink);
+  box-shadow: 3px 3px 0px var(--bakery-ink);
 }
 
 .ob-btn {
   width: 100%;
-  border: 0;
+  border: 2px solid var(--bakery-ink);
   border-radius: 9999px;
-  padding: 14px 20px;
+  padding: 12px 20px;
+  min-height: 44px;
   font-weight: 600;
   font-size: 14px;
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--bakery-primary);
+  color: var(--bakery-primary-ink);
+  box-shadow: 3px 3px 0px var(--bakery-ink);
   cursor: pointer;
   margin-top: 10px;
+  transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 .ob-btn:hover:not(:disabled) {
-  opacity: 0.92;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px var(--bakery-ink);
 }
 
 .ob-btn.alt {
-  background: transparent;
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
+  background: var(--bakery-surface);
+  color: var(--bakery-ink);
+  border: 2px solid var(--bakery-ink);
 }
 
 .ob-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .ob-chip {
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
+  border: 2px solid var(--bakery-ink);
+  background: var(--bakery-surface);
+  color: var(--bakery-ink);
+  min-height: 40px;
   padding: 7px 16px;
   border-radius: 9999px;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 13px;
   cursor: pointer;
   text-decoration: none;
@@ -125,16 +105,17 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  box-shadow: 2px 2px 0px var(--bakery-ink);
 }
 
 .ob-chip.on {
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--bakery-primary);
+  color: var(--bakery-primary-ink);
+  border-color: var(--bakery-ink);
 }
 
 .ob-chip:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -143,33 +124,37 @@
   font-weight: 600;
   padding: 3px 12px;
   border-radius: 9999px;
-  background: var(--warn);
-  color: var(--ink);
+  border: 1.5px solid var(--bakery-ink);
+  background: var(--bakery-pastel);
+  color: var(--bakery-ink);
   display: inline-block;
 }
 
 .ob-tag.ok {
-  background: var(--okbg);
-  color: var(--ok);
+  background: var(--bakery-ok-bg);
+  color: var(--bakery-ok-ink);
 }
 
 .ob-input {
   width: 100%;
-  border: 1px solid var(--line);
-  background: var(--card);
-  color: var(--ink);
+  border: 2px solid var(--bakery-ink);
+  background: var(--bakery-surface);
+  color: var(--bakery-ink);
   border-radius: 14px;
-  padding: 11px 14px;
+  padding: 10px 14px;
   font: inherit;
 }
 
 .ob-stat {
   border-radius: 18px;
   padding: 16px;
-  background: var(--soft);
+  border: 2px solid var(--bakery-ink);
+  box-shadow: 3px 3px 0px var(--bakery-ink);
+  background: var(--bakery-pastel);
+  color: var(--bakery-ink);
 }
 
 .ob-stat.dk {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--bakery-primary);
+  color: var(--bakery-primary-ink);
 }
