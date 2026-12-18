@@ -20,23 +20,23 @@ import { formatRupiah, getStockStatus } from "@/lib/format";
 
 const HOW_IT_WORKS_STEPS = [
   {
-    num: "01",
+    num: "1",
     title: "Pilih roti favorit",
     desc: "Cek stok harian langsung dari etalase online, lalu pilih roti, pastry, atau minuman yang Anda inginkan.",
     tone: "primary" as const,
     numClass: "text-[var(--bakery-pastel)]",
   },
   {
-    num: "02",
+    num: "2",
     title: "Atur ambil atau antar",
     desc: "Pilih ambil sendiri sesuai jam ambil sore (15.00–18.00 WIB) tanpa antre, atau diantar kurir ke alamat Anda.",
     tone: "pastel" as const,
     numClass: "text-[var(--bakery-caramel)]",
   },
   {
-    num: "03",
+    num: "3",
     title: "Bayar & nikmati hangat",
-    desc: "Selesaikan pembayaran praktis lewat QRIS, E-wallet Midtrans, atau bayar langsung di kasir outlet.",
+    desc: "Selesaikan pembayaran praktis lewat QRIS dan E-wallet atau bayar langsung di kasir outlet.",
     tone: "caramel" as const,
     numClass: "text-[var(--bakery-pastel)]",
   },
@@ -78,16 +78,15 @@ export function HomeView() {
               </div>
 
               <h1 className="font-display text-[46px] sm:text-[58px] lg:text-[68px] font-bold leading-[0.98] tracking-tight text-[var(--bakery-ink)]">
-                Roti{" "}
-                <span className="italic text-[var(--bakery-caramel)]">hangat</span>{" "}
-                dari oven, siap di{" "}
-                <span className="italic text-[var(--bakery-primary)]">rumah.</span>
+                Bread{" "}
+                <span className="italic text-[var(--bakery-caramel)]">, Butter</span>{" "}
+                &{" "}
+                <span className="italic text-[var(--bakery-primary)]">Better Days.</span>
               </h1>
 
               <p className="text-base sm:text-[17px] text-[var(--bakery-muted)] max-w-[500px] m-0 leading-relaxed">
-                Pilih roti dan pastry favoritmu dari rumah, bayar praktis lewat
-                QRIS atau di toko, lalu ambil sore tanpa antre atau minta
-                diantar kurir.
+                Pilih roti dari rumah, bayar pakai QRIS atau langsung di toko,
+                lalu ambil sore tanpa antre. Males keluar? Kurir kami yang antar.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">

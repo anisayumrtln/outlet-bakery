@@ -191,7 +191,7 @@ export function MyOrdersView() {
                         variant="caramel"
                         size="sm"
                       >
-                        Buka halaman bayar Midtrans
+                        Buka halaman bayar
                       </Button>
                     )}
                     <Button

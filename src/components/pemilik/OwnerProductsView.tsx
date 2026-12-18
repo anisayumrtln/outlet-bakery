@@ -26,6 +26,7 @@ const IMAGE_PRESETS = [
   { label: "Roti Cokelat", value: "/images/roti-cokelat.jpg" },
   { label: "Roti Keju", value: "/images/roti-keju.jpg" },
   { label: "Minuman / Hero", value: "/images/hero.jpg" },
+  { label: "Minuman", value: "/images/aren-awakening.jpeg" }
 ];
 
 export function OwnerProductsView() {

@@ -88,7 +88,7 @@ export function MenuView() {
       } else {
         orderedCategoryGroups.push({
           name: p.category,
-          subtitle: CATEGORY_SUBTITLES[p.category] || "Sajian segar Outlet Bakery",
+          subtitle: CATEGORY_SUBTITLES[p.category] || "Sajian segar B3 Bakery",
           items: [p],
         });
       }
@@ -126,10 +126,10 @@ export function MenuView() {
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-2">
               <span className="bakery-kicker text-[var(--bakery-caramel)] block">
-                Dipanggang setiap pagi
+                Fresh from Oven
               </span>
               <h1 className="font-display text-[46px] sm:text-[58px] font-bold leading-[0.98] text-[var(--bakery-ink)]">
-                Daftar{" "}
+                The{" "}
                 <span className="relative inline-block italic text-[var(--bakery-caramel)]">
                   menu
                   <svg
@@ -148,9 +148,9 @@ export function MenuView() {
                 </span>
               </h1>
               <p className="text-sm sm:text-[15px] text-[var(--bakery-muted)] max-w-[540px] m-0 leading-relaxed">
-                Semua roti, pastry, kue, dan minuman dibuat segar di dapur
-                Outlet Bakery setiap hari. Pilih menu favoritmu untuk diambil
-                sore atau diantar kurir.
+                Roti, pastry, kue, sampai minuman, semuanya dibuat segar tiap hari
+                di dapur kami. Bukan stok kemarin, bukan stok minggu lalu.
+                Pilih favoritmu, ambil sore atau biar kurir yang antar.
               </p>
             </div>
 
@@ -299,7 +299,7 @@ export function MenuView() {
 
                               <p className="text-xs sm:text-[13px] text-[var(--bakery-muted)] mt-0.5 mb-0 leading-snug">
                                 {product.description ||
-                                  "Roti segar panggang harian khas Outlet Bakery."}
+                                  "Roti segar panggang harian khas B3 Bakery."}
                               </p>
                             </div>
                           </div>

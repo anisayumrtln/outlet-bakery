@@ -3,19 +3,19 @@
  * Silakan ubah nilai contoh di bawah ini sesuai data toko Anda yang sebenarnya.
  */
 export const OUTLET_CONFIG = {
-  brandName: "Outlet Bakery",
-  tagline: "Roti hangat panggang harian, dipesan mudah tanpa antre.",
+  brandName: "B3 Bakery",
+  tagline: "Warm, fresh & fully loafed.",
   pickupWindow: "15.00 – 18.00 WIB",
 
-  atmosphereTitle: "Suasana Outlet Bakery",
+  atmosphereTitFrom: "Fresh from Oven",
   atmosphereStory:
-    "Begitu melangkah masuk, etalase kaca yang terang langsung memajang roti dan pastry yang baru keluar dari panggangan. Penataan yang rapi dan hangat memudahkan kamu memilih langsung atau mengambil pesanan yang sudah disisihkan untuk sore hari. Semua disajikan segar setiap hari agar siap dinikmati bersama keluarga di rumah.",
+    "Oven kami nyala jam 5 pagi, lebih rajin dari alarm kamu. Hasilnya berjejer cantik di etalase, siap menggagalkan diet siapa pun yang lewat.",
 
   // Data kontak & lokasi (nilai contoh — silakan sesuaikan)
-  address: "Jl. Contoh Bakery No. 18, Kota Anda",
-  openingHours: "Setiap hari, 07.00 – 20.00 WIB (Ambil online 15.00 – 18.00)",
+  address: "Jl. Slamet Riyadi No. 18, Surakarta",
+  openingHours: "Setiap hari, 07.00 – 20.00 WIB (Ambil offline 15.00 – 18.00)",
   whatsappDisplay: "0812-0000-0000",
   whatsappNumber: "6281200000000",
-  instagramHandle: "@outletbakery.id",
-  instagramUrl: "https://instagram.com/outletbakery.id",
+  instagramHandle: "@B3bakery.id",
+  instagramUrl: "https://instagram.com/B3bakery.id",
 } as const;
