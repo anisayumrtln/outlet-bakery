@@ -19,6 +19,8 @@ interface ProductFormState {
 }
 
 const IMAGE_PRESETS = [
+  { label: "Cheesecake Cloud Nine", value: "/images/Cheesecakecloudnine.jpeg" },
+  { label: "Fudgy Brownie", value: "/images/fudgybrownie.jpeg" },
   { label: "Smoked Beef", value: "/images/smoked-beef.jpg" },
   { label: "Croissant", value: "/images/croissant.jpg" },
   { label: "Donut Chocoberry", value: "/images/donut-chocoberry.jpg" },
@@ -26,7 +28,7 @@ const IMAGE_PRESETS = [
   { label: "Roti Cokelat", value: "/images/roti-cokelat.jpg" },
   { label: "Roti Keju", value: "/images/roti-keju.jpg" },
   { label: "Minuman / Hero", value: "/images/hero.jpg" },
-  { label: "Minuman", value: "/images/aren-awakening.jpeg" }
+  { label: "Minuman", value: "/images/aren-awakening.jpeg" },
 ];
 
 export function OwnerProductsView() {

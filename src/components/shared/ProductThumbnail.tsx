@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import { getProductImageSrc, getProductVisual } from "@/lib/productVisual";
 import type { Product } from "@/types/bakery";
@@ -15,7 +15,10 @@ export function ProductThumbnail({
   sizes = "(max-width: 640px) 50vw, 220px",
 }: ProductThumbnailProps) {
   const visual = getProductVisual(product);
-  const src = getProductImageSrc(product);
+  const requestedSrc = getProductImageSrc(product);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src =
+    failedSrc === requestedSrc ? visual.localImage : requestedSrc;
   const isLocal = src.startsWith("/");
   const lowerName = product.name.toLowerCase();
   const altText =
@@ -40,6 +43,7 @@ export function ProductThumbnail({
           sizes={sizes}
           className="object-cover"
           style={objectPositionStyle}
+          onError={() => setFailedSrc(requestedSrc)}
         />
       ) : (
         /* eslint-disable-next-line @next/next/no-img-element */
@@ -48,6 +52,7 @@ export function ProductThumbnail({
           alt={altText}
           className="w-full h-full object-cover"
           style={objectPositionStyle}
+          onError={() => setFailedSrc(requestedSrc)}
         />
       )}
     </div>

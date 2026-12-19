@@ -36,6 +36,7 @@ export function MenuView() {
     categories,
     products,
     productsLoading,
+    productsError,
     onlineDraft,
     setOnlineQty,
     showToast,
@@ -216,7 +217,9 @@ export function MenuView() {
         {orderedCategoryGroups.length === 0 ? (
           <Card>
             <p className="text-[var(--bakery-muted)] m-0">
-              Menu tidak ditemukan untuk pencarian atau kategori tersebut.
+              {productsError
+                ? `Gagal memuat menu: ${productsError}`
+                : "Menu tidak ditemukan untuk pencarian atau kategori tersebut."}
             </p>
           </Card>
         ) : (

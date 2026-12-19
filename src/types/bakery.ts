@@ -85,6 +85,35 @@ export interface MidtransPaymentInfo {
   snapToken?: string;
 }
 
+export interface MidtransSnapResult {
+  status_code?: string;
+  status_message?: string;
+  transaction_id?: string;
+  order_id?: string;
+  gross_amount?: string;
+  payment_type?: string;
+  transaction_time?: string;
+  transaction_status?: string;
+  fraud_status?: string;
+  finish_redirect_url?: string;
+}
+
+declare global {
+  interface Window {
+    snap?: {
+      pay: (
+        snapToken: string,
+        callbacks?: {
+          onSuccess?: (result: MidtransSnapResult) => void;
+          onPending?: (result: MidtransSnapResult) => void;
+          onError?: (result: MidtransSnapResult) => void;
+          onClose?: () => void;
+        }
+      ) => void;
+    };
+  }
+}
+
 export interface OrderItemWithProduct {
   id: string;
   order_id: string;
@@ -188,6 +217,9 @@ export interface OnlineOrderDraft {
   receiveMethod: OrderReceiveMethod;
   address: string;
   landmark: string;
+  latitude: number | null;
+  longitude: number | null;
+  distanceKm: number | null;
   timeSlot: PickupTimeSlot;
   paymentMethod: OnlinePaymentMethod;
   notes: string;

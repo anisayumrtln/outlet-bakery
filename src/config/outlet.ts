@@ -13,6 +13,11 @@ export const OUTLET_CONFIG = {
 
   // Data kontak & lokasi (nilai contoh — silakan sesuaikan)
   address: "Jl. Slamet Riyadi No. 18, Surakarta",
+  location: {
+    // Perkiraan pusat Surakarta; ganti dengan koordinat persis outlet.
+    latitude: -7.5665,
+    longitude: 110.8165,
+  },
   openingHours: "Setiap hari, 07.00 – 20.00 WIB (Ambil offline 15.00 – 18.00)",
   whatsappDisplay: "0812-0000-0000",
   whatsappNumber: "6281200000000",

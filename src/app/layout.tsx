@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Poppins } from "next/font/google";
+import Script from "next/script";
 import { Toast } from "@/components/shared/Toast";
 import { BakeryProvider } from "@/context/BakeryContext";
 import "./globals.css";
@@ -27,6 +28,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const midtransClientKey = process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY;
+
   return (
     <html
       lang="id"
@@ -38,6 +41,11 @@ export default function RootLayout({
           {children}
           <Toast />
         </BakeryProvider>
+        <Script
+          src="https://app.sandbox.midtrans.com/snap/snap.js"
+          data-client-key={midtransClientKey}
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

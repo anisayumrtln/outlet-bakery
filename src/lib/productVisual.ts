@@ -11,6 +11,24 @@ interface ProductVisual {
 
 const NAME_VISUALS: Array<{ keyword: string; visual: ProductVisual }> = [
   {
+    keyword: "cheesecake",
+    visual: {
+      emoji: "🍰",
+      bgColor: "#f3e3d8",
+      localImage: "/images/Cheesecakecloudnine.jpeg",
+      altText: "Cheesecake Cloud Nine",
+    },
+  },
+  {
+    keyword: "brownie",
+    visual: {
+      emoji: "🍫",
+      bgColor: "#e6cdb5",
+      localImage: "/images/fudgybrownie.jpeg",
+      altText: "Fudgy brownie",
+    },
+  },
+  {
     keyword: "smoked beef",
     visual: {
       emoji: "🥖",

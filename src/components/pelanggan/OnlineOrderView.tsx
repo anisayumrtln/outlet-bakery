@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { ProductThumbnail } from "@/components/shared/ProductThumbnail";
 import { WhatsAppPreview } from "@/components/shared/WhatsAppPreview";
@@ -43,8 +44,8 @@ const PAYMENT_OPTIONS: Array<{
   },
   {
     value: "E-wallet",
-    title: "E-wallet",
-    subtitle: "Halaman bayar GoPay / ShopeePay / QRIS (Midtrans Sandbox)",
+    title: "Transfer Bank & E-wallet (Midtrans)",
+    subtitle: "BCA, BNI, BRI, Mandiri, GoPay, ShopeePay",
   },
   {
     value: "Bayar di toko",
@@ -54,6 +55,18 @@ const PAYMENT_OPTIONS: Array<{
 ];
 
 const CHECKOUT_STEPS = ["Isi pesanan", "Tinjau", "Bayar"];
+
+const DeliveryMapPicker = dynamic(
+  () => import("@/components/pelanggan/DeliveryMapPicker"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[280px] rounded-xl border-2 border-[var(--bakery-ink)]/20 bg-[var(--bakery-surface)] grid place-items-center text-sm text-[var(--bakery-muted)]">
+        Memuat peta...
+      </div>
+    ),
+  }
+);
 
 export function OnlineOrderView() {
   const router = useRouter();
@@ -74,6 +87,8 @@ export function OnlineOrderView() {
     resetOnlineFlow,
     showToast,
   } = useBakery();
+
+  const [verifyingSnap, setVerifyingSnap] = useState(false);
 
   const liveOrder =
     myOrders.find((order) => order.id === lastCreatedOrder?.id) ?? lastCreatedOrder;
@@ -133,8 +148,67 @@ export function OnlineOrderView() {
     updateOnlineDraft({ step: 2 });
   };
 
+  const waitForSnap = useCallback(async (): Promise<typeof window.snap | null> => {
+    if (typeof window === "undefined") return null;
+    if (window.snap?.pay) return window.snap;
+
+    for (let attempt = 0; attempt < 30; attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      if (window.snap?.pay) return window.snap;
+    }
+    return null;
+  }, []);
+
+  const openSnapPopup = useCallback(
+    async (snapToken: string, orderId: string, midtransOrderId?: string) => {
+      const snap = await waitForSnap();
+      if (!snap?.pay) {
+        showToast("Popup Midtrans belum siap. Pastikan client key valid lalu coba lagi.");
+        return;
+      }
+
+      snap.pay(snapToken, {
+        onSuccess: () => {
+          setVerifyingSnap(true);
+          void (async () => {
+            try {
+              const verified = await verifyMidtransPayment(orderId, midtransOrderId);
+              if (!verified || verified.payment_status !== "paid") {
+                await refreshMyOrders();
+              }
+            } finally {
+              setVerifyingSnap(false);
+            }
+          })();
+        },
+        onPending: () => {
+          showToast("Menunggu penyelesaian pembayaran di Midtrans.");
+          if (orderId) {
+            void verifyMidtransPayment(orderId, midtransOrderId);
+          }
+        },
+        onError: () => {
+          showToast("Pembayaran Midtrans gagal atau dibatalkan.");
+        },
+        onClose: () => {
+          showToast("Jendela pembayaran ditutup. Klik tombol bayar untuk melanjutkan.");
+        },
+      });
+    },
+    [refreshMyOrders, showToast, verifyMidtransPayment, waitForSnap]
+  );
+
   const handleConfirmOrder = async () => {
-    await submitOnlineOrder();
+    const created = await submitOnlineOrder();
+    if (!created || onlineDraft.paymentMethod !== "E-wallet") {
+      return;
+    }
+
+    const snapToken = created.latest_payment?.snap_token;
+    const midtransOrderId = created.latest_payment?.midtrans_order_id ?? undefined;
+    if (snapToken) {
+      await openSnapPopup(snapToken, created.id, midtransOrderId);
+    }
   };
 
   const handleViewMyOrders = () => {
@@ -191,6 +265,23 @@ export function OnlineOrderView() {
                     : `Kami akan menghubungi ${onlineDraft.whatsapp} lewat WhatsApp untuk konfirmasi.`}
             </p>
 
+            {isPaid && liveOrder && (
+              <Card tone="cream" padding="md" className="space-y-1.5 text-sm">
+                <div className="flex justify-between gap-2">
+                  <span className="text-[var(--bakery-muted)]">Kode pesanan</span>
+                  <strong className="font-mono">{liveOrder.order_code}</strong>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[var(--bakery-muted)]">Metode pembayaran</span>
+                  <strong>
+                    {liveOrder.payment_method === "E-wallet"
+                      ? "Transfer Bank & E-wallet (Midtrans)"
+                      : liveOrder.payment_method}
+                  </strong>
+                </div>
+              </Card>
+            )}
+
             {isDigitalMethod && !isPaid && (
               <Card tone="cream" padding="md" className="text-center space-y-3">
                 {lastMidtransError ? (
@@ -232,6 +323,40 @@ export function OnlineOrderView() {
                         Salin QR String (Simulator)
                       </Button>
                     )}
+                  </div>
+                ) : lastMidtransPayment?.snapToken ? (
+                  <div className="space-y-2.5">
+                    <p className="m-0 text-sm">
+                      {verifyingSnap
+                        ? "Memverifikasi status pembayaran Midtrans..."
+                        : "Selesaikan pembayaran lewat popup Midtrans Sandbox (Transfer Bank / Virtual Account atau E-wallet)."}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="caramel"
+                      fullWidth
+                      disabled={verifyingSnap}
+                      onClick={() => {
+                        const targetOrderId =
+                          liveOrder?.id ?? lastCreatedOrder?.id ?? "";
+                        if (!targetOrderId || !lastMidtransPayment.snapToken) {
+                          return;
+                        }
+                        void openSnapPopup(
+                          lastMidtransPayment.snapToken,
+                          targetOrderId,
+                          lastMidtransPayment.midtransOrderId
+                        );
+                      }}
+                    >
+                      {verifyingSnap
+                        ? "Memverifikasi pembayaran..."
+                        : "Bayar sekarang (Midtrans)"}
+                    </Button>
+                    <small className="text-[var(--bakery-muted)] block">
+                      Order ID Midtrans:{" "}
+                      <code>{lastMidtransPayment.midtransOrderId}</code>
+                    </small>
                   </div>
                 ) : lastMidtransPayment?.redirectUrl ? (
                   <div className="space-y-2.5">
@@ -363,7 +488,7 @@ export function OnlineOrderView() {
               <small className="text-[var(--bakery-muted)] block text-xs">
                 {onlineDraft.receiveMethod === "pickup"
                   ? "Tanpa antre di kasir sesuai jam ambil pilihan Anda."
-                  : `Alamat: ${onlineDraft.address}${onlineDraft.landmark ? ` (${onlineDraft.landmark})` : ""}. Ongkos kirim dikonfirmasi lewat WhatsApp.`}
+                  : `Alamat: ${onlineDraft.address}${onlineDraft.landmark ? ` (${onlineDraft.landmark})` : ""}.${onlineDraft.distanceKm !== null ? ` Perkiraan jarak garis lurus ${onlineDraft.distanceKm.toFixed(1)} km.` : ""} Ongkos kirim dikonfirmasi lewat WhatsApp.`}
               </small>
             </Card>
 
@@ -576,22 +701,18 @@ export function OnlineOrderView() {
 
             {onlineDraft.receiveMethod === "delivery" && (
               <Card tone="cream" padding="sm" className="grid gap-3">
-                <div>
-                  <label
-                    htmlFor="on-alamat"
-                    className="block mb-1 text-xs font-semibold"
-                  >
-                    Alamat lengkap pengantaran
-                  </label>
-                  <textarea
-                    id="on-alamat"
-                    rows={3}
-                    className="w-full px-3.5 py-2.5 rounded-xl border-2 border-[var(--bakery-ink)] bg-[var(--bakery-surface)] text-[var(--bakery-ink)] text-sm"
-                    value={onlineDraft.address}
-                    onChange={(e) => updateOnlineDraft({ address: e.target.value })}
-                    placeholder="Tulis alamat lengkap"
-                  />
-                </div>
+                <DeliveryMapPicker
+                  address={onlineDraft.address}
+                  latitude={onlineDraft.latitude}
+                  longitude={onlineDraft.longitude}
+                  distanceKm={onlineDraft.distanceKm}
+                  onAddressChange={(address) =>
+                    updateOnlineDraft({ address })
+                  }
+                  onLocationChange={(location) =>
+                    updateOnlineDraft(location)
+                  }
+                />
                 <div>
                   <label
                     htmlFor="on-patokan"

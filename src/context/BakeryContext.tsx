@@ -40,6 +40,9 @@ const DEFAULT_ONLINE_DRAFT: OnlineOrderDraft = {
   receiveMethod: "pickup",
   address: "",
   landmark: "",
+  latitude: null,
+  longitude: null,
+  distanceKm: null,
   timeSlot: "16.00-17.00",
   paymentMethod: "QRIS",
   notes: "",
@@ -118,6 +121,7 @@ interface BakeryContextValue {
   categories: Category[];
   products: Product[];
   productsLoading: boolean;
+  productsError: string | null;
   refreshProducts: () => Promise<void>;
 
   ingredients: Ingredient[];
@@ -205,6 +209,7 @@ export function BakeryProvider({ children }: { children: React.ReactNode }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState<string | null>(null);
 
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [inventoryMovements, setInventoryMovements] = useState<InventoryMovement[]>([]);
@@ -282,24 +287,41 @@ export function BakeryProvider({ children }: { children: React.ReactNode }) {
 
   const refreshProducts = useCallback(async () => {
     setProductsLoading(true);
-    try {
-      const isStaff = auth?.role === "cashier" || auth?.role === "owner";
-      const [catRes, prodRes] = await Promise.all([
-        apiFetch<{ categories: Category[] }>("/api/v1/categories"),
-        apiFetch<{ products: Product[] }>(
-          `/api/v1/products${isStaff ? "?include_unpublished=1" : ""}`,
-          { token: isStaff ? auth?.token : null }
-        ),
-      ]);
-      setCategories(catRes.categories);
-      setProducts(prodRes.products);
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : "Gagal memuat katalog produk dari server.";
-      showToast(msg);
-    } finally {
-      setProductsLoading(false);
+    setProductsError(null);
+    const isStaff = auth?.role === "cashier" || auth?.role === "owner";
+    const [catResult, productResult] = await Promise.allSettled([
+      apiFetch<{ categories: Category[] }>("/api/v1/categories"),
+      apiFetch<{ products: Product[] }>(
+        `/api/v1/products${isStaff ? "?include_unpublished=1" : ""}`,
+        { token: isStaff ? auth?.token : null }
+      ),
+    ]);
+
+    const errors: string[] = [];
+    if (catResult.status === "fulfilled") {
+      setCategories(catResult.value.categories);
+    } else {
+      setCategories([]);
+      errors.push(
+        catResult.reason instanceof Error
+          ? catResult.reason.message
+          : "Gagal memuat kategori."
+      );
     }
+
+    if (productResult.status === "fulfilled") {
+      setProducts(productResult.value.products);
+    } else {
+      const message =
+        productResult.reason instanceof Error
+          ? productResult.reason.message
+          : "Gagal memuat katalog produk dari server.";
+      setProductsError(message);
+      errors.push(message);
+    }
+
+    if (errors.length > 0) showToast(errors.join(" "));
+    setProductsLoading(false);
   }, [auth?.role, auth?.token, showToast]);
 
   const refreshMyOrders = useCallback(async () => {
@@ -797,6 +819,8 @@ export function BakeryProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await apiFetch<{
         order: OrderRecord;
+        snap_token?: string | null;
+        redirect_url?: string | null;
         midtrans_error?: string;
       }>("/api/v1/orders", {
         method: "POST",
@@ -823,9 +847,19 @@ export function BakeryProvider({ children }: { children: React.ReactNode }) {
       const created = res.order;
       saveMyOrderCode(created.order_code);
       setLastCreatedOrder(created);
-      setLastMidtransPayment(
-        mapLatestPaymentToMidtransInfo(created.latest_payment, created.payment_method)
+      const mappedMidtrans = mapLatestPaymentToMidtransInfo(
+        created.latest_payment,
+        created.payment_method
       );
+      if (mappedMidtrans) {
+        if (!mappedMidtrans.snapToken && res.snap_token) {
+          mappedMidtrans.snapToken = res.snap_token;
+        }
+        if (!mappedMidtrans.redirectUrl && res.redirect_url) {
+          mappedMidtrans.redirectUrl = res.redirect_url;
+        }
+      }
+      setLastMidtransPayment(mappedMidtrans);
       if (res.midtrans_error) {
         setLastMidtransError(res.midtrans_error);
         showToast(res.midtrans_error);
@@ -863,11 +897,13 @@ export function BakeryProvider({ children }: { children: React.ReactNode }) {
         );
 
         const updated = res.order;
-        setMyOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+        setMyOrders((prev) =>
+          prev.some((o) => o.id === updated.id)
+            ? prev.map((o) => (o.id === updated.id ? updated : o))
+            : [updated, ...prev]
+        );
         setStaffOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
-        if (lastCreatedOrder?.id === updated.id) {
-          setLastCreatedOrder(updated);
-        }
+        setLastCreatedOrder((prev) => (prev?.id === updated.id ? updated : prev));
 
         if (updated.payment_status === "paid") {
           showToast("Pembayaran Midtrans terverifikasi LUNAS!");
@@ -884,7 +920,7 @@ export function BakeryProvider({ children }: { children: React.ReactNode }) {
         return null;
       }
     },
-    [auth?.token, lastCreatedOrder?.id, showToast]
+    [auth?.token, showToast]
   );
 
   const resetOnlineFlow = useCallback(() => {
@@ -977,6 +1013,7 @@ export function BakeryProvider({ children }: { children: React.ReactNode }) {
     categories,
     products,
     productsLoading,
+    productsError,
     refreshProducts,
     ingredients,
     inventoryMovements,
